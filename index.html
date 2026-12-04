@@ -1,0 +1,3357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vinod's MD Work List v8.0</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #6d28d9 0%, #2563eb 100%);
+      background-attachment: fixed;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .main-card {
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.24);
+    }
+
+    .work-row {
+      border-bottom: 1px solid #e2e8f0;
+      transition: background-color 0.15s ease;
+    }
+    .work-row:last-child {
+      border-bottom: none;
+    }
+    .work-row:hover {
+      background-color: #f8fafc;
+    }
+
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .rec-indicator {
+      animation: recPulse 1s infinite;
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.45; }
+    }
+    .status-dot-pulse {
+      animation: dotPulse 1.1s infinite;
+    }
+
+    audio {
+      height: 34px;
+      max-width: 100%;
+      border-radius: 6px;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .main-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      .work-row {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="pb-24 sm:pb-12" onclick="closeThreeDotsMenuOutside(event)">
+
+  <!-- ===================================================================== -->
+  <!-- CLEAN TOP HEADER: TITLE + SUBTLE v8.0 TAG, LIVE STATUS DOT & ⋮ MENU   -->
+  <!-- ===================================================================== -->
+  <header class="max-w-6xl mx-auto px-3 sm:px-6 pt-5 sm:pt-7 pb-4 text-white no-print">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+
+      <!-- Left: App Title + Small Muted v8.0 Tag -->
+      <div class="flex items-baseline gap-2 min-w-0">
+        <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight text-white truncate">
+          Vinod's MD Work List
+        </h1>
+        <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-white/15 text-indigo-100 shrink-0">
+          v8.0
+        </span>
+      </div>
+
+      <!-- Right: Live InsForge Connection Dot Badge, Primary CTA & Vertical ⋮ Menu -->
+      <div class="flex flex-wrap items-center gap-2 ml-auto">
+
+        <!-- Live Cloud Connection Status Badge (Colored CSS Dot + Label) -->
+        <button type="button" onclick="syncFromCloud(true)" title="Tap to sync now"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/25 hover:bg-black/35 border border-white/15 text-xs font-semibold text-white transition">
+          <span id="cloudStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 status-dot-pulse shrink-0"></span>
+          <span id="cloudStatusLabel">Synchronizing...</span>
+        </button>
+
+        <!-- Offline Queue Counter Pill (shown only when items are queued offline) -->
+        <span id="pendingQueueBadge"
+          class="hidden px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 font-mono text-[11px] font-extrabold">
+          0 queued
+        </span>
+
+        <!-- Primary Record Button (Desktop/Tablet) -->
+        <button type="button" onclick="openCaptureModal(null, false)"
+          class="hidden sm:inline-flex items-center px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-white shadow-md transition">
+          + Record MD Point
+        </button>
+
+        <!-- Vertical Three-Dots Menu Button ('⋮') -->
+        <div class="relative" id="threeDotsWrapper">
+          <button type="button" onclick="toggleThreeDotsMenu(event)" aria-label="More options"
+            class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 active:scale-95 text-white font-extrabold text-lg leading-none flex items-center justify-center border border-white/20 transition">
+            &#8942;
+          </button>
+
+          <!-- Dropdown Menu -->
+          <div id="threeDotsDropdown"
+            class="hidden absolute right-0 mt-2 w-48 rounded-xl bg-white text-slate-800 shadow-2xl border border-slate-200 py-1.5 z-40 text-xs font-bold">
+            <button type="button" onclick="handleMenuAction('sync')"
+              class="w-full text-left px-4 py-2.5 hover:bg-indigo-50 hover:text-indigo-900 transition">
+              Sync Now
+            </button>
+            <button type="button" onclick="handleMenuAction('voice')"
+              class="w-full text-left px-4 py-2.5 hover:bg-indigo-50 hover:text-indigo-900 transition">
+              Record Voice Note
+            </button>
+            <div class="my-1 border-t border-slate-100"></div>
+            <button type="button" onclick="handleMenuAction('sql')"
+              class="w-full text-left px-4 py-2.5 hover:bg-indigo-50 hover:text-indigo-900 transition">
+              DB Setup SQL
+            </button>
+            <button type="button" onclick="handleMenuAction('configure')"
+              class="w-full text-left px-4 py-2.5 hover:bg-indigo-50 hover:text-indigo-900 transition">
+              Configure
+            </button>
+            <div class="my-1 border-t border-slate-100"></div>
+            <button type="button" onclick="handleMenuAction('csv')"
+              class="w-full text-left px-4 py-2.5 hover:bg-indigo-50 hover:text-indigo-900 transition">
+              Export CSV
+            </button>
+            <button type="button" onclick="handleMenuAction('print')"
+              class="w-full text-left px-4 py-2.5 hover:bg-indigo-50 hover:text-indigo-900 transition">
+              Print Report
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- PRINT / PDF REPORT HEADER -->
+  <div class="hidden print-only max-w-6xl mx-auto px-4 pt-4 pb-3 mb-3 border-b-2 border-slate-800">
+    <div class="flex flex-wrap justify-between items-baseline gap-2">
+      <div>
+        <h1 class="text-xl font-extrabold text-slate-900">Vinod's MD Work List — Follow-Up &amp; Closure Report</h1>
+        <p class="text-xs text-slate-600">Record Immediately &middot; Follow Up &middot; Complete &middot; Report</p>
+      </div>
+      <span class="text-xs font-mono font-bold text-slate-700" id="printDateStamp"></span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN ELEVATED WHITE CARD CONTAINER                                    -->
+  <!-- ===================================================================== -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-6">
+    <div class="main-card overflow-hidden">
+
+      <!-- COLLAPSIBLE INSFORGE CLOUD DB SETTINGS PANEL -->
+      <div id="cloudSettingsPanel" class="hidden p-4 sm:px-6 bg-indigo-50 border-b border-indigo-200 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-indigo-950">
+              InsForge Cloud Database &amp; Storage Configuration
+            </h2>
+            <p class="text-xs text-indigo-800 mt-0.5">
+              Table: <span class="font-mono font-bold">md_works</span> &middot; Storage Bucket: <span class="font-mono font-bold">md-works</span> (Public)
+            </p>
+          </div>
+          <button type="button" onclick="toggleCloudSettings()"
+            class="px-2.5 py-1 rounded bg-white border border-indigo-200 text-xs font-bold text-indigo-900">
+            Hide
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+          <div class="md:col-span-5">
+            <label class="block text-[11px] font-bold uppercase text-indigo-900 mb-1">InsForge Project URL</label>
+            <input type="text" id="cfgInsforgeUrl"
+              class="w-full px-3 py-2 bg-white border border-indigo-300 rounded-lg text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+          </div>
+          <div class="md:col-span-5">
+            <label class="block text-[11px] font-bold uppercase text-indigo-900 mb-1">InsForge API / Anon Key</label>
+            <input type="text" id="cfgInsforgeKey"
+              class="w-full px-3 py-2 bg-white border border-indigo-300 rounded-lg text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+          </div>
+          <div class="md:col-span-2 flex items-end gap-1.5">
+            <button type="button" onclick="saveCloudSettings()"
+              class="w-full py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">
+              Save &amp; Test
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-indigo-900">
+          <span id="cloudDiagnosticText" class="font-mono">Ready</span>
+          <button type="button" onclick="showSqlHelpModal()" class="font-bold underline text-indigo-700">
+            Open DB Setup SQL (v8.0 Schema)
+          </button>
+        </div>
+      </div>
+
+      <!-- RECYCLE BIN BANNER (SHOWN ONLY WHEN VIEWING RECYCLE BIN) -->
+      <div id="recycleBinBanner" class="hidden px-4 sm:px-6 py-3.5 bg-rose-50 border-b border-rose-200 flex flex-wrap items-center justify-between gap-2 no-print">
+        <div>
+          <span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[11px] font-extrabold uppercase tracking-wider">
+            Recycle Bin
+          </span>
+          <span class="ml-2 text-xs sm:text-sm font-bold text-rose-950">
+            Deleted tasks are held safely here. Restore to active list or Delete Permanently.
+          </span>
+        </div>
+        <button type="button" onclick="setStatusFilter('ALL')"
+          class="px-3 py-1.5 rounded-lg bg-white hover:bg-rose-100 text-rose-900 border border-rose-300 text-xs font-extrabold">
+          Back to Active List
+        </button>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- SEARCH, DROPDOWN FILTERS & STATUS PILL ROW (BELOW SEARCH/DROPDOWNS) -->
+      <!-- =================================================================== -->
+      <div class="p-3.5 sm:px-6 sm:py-4 bg-slate-50 border-b border-slate-200 space-y-3 no-print">
+
+        <!-- Row 1: Search Input + Area/Line Dropdown + Responsible Dropdown -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
+          <div class="lg:col-span-6">
+            <input type="text" id="searchInput" oninput="renderWorksList()"
+              placeholder="Search area, topic, instruction, vendor, or staff..."
+              class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+          </div>
+          <div class="lg:col-span-3">
+            <select id="floorFilterSelect" onchange="renderWorksList()"
+              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-600">
+              <option value="ALL">All Areas / Lines</option>
+              <option value="OUTSIDE">Outside &amp; Gates</option>
+              <option value="GF">GF (Ground Floor)</option>
+              <option value="FF">FF (First Floor)</option>
+              <option value="SF">SF (Second Floor)</option>
+              <option value="TF">TF (Third Floor)</option>
+              <option value="MEZZ">Mezzanine &amp; ETP</option>
+            </select>
+          </div>
+          <div class="lg:col-span-3">
+            <select id="responsibleFilterSelect" onchange="renderWorksList()"
+              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-600">
+              <option value="ALL">All Responsible</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 2 (BELOW Search & Dropdowns): Status Buttons (Total, New, Pending, Closed, Overdue, Recycle Bin) -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-0.5">
+          <button type="button" onclick="setStatusFilter('ALL')" id="kpi-ALL"
+            class="kpi-pill px-3 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-xs transition">
+            Total (<span id="cnt-ALL">0</span>)
+          </button>
+          <button type="button" onclick="setStatusFilter('New')" id="kpi-New"
+            class="kpi-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-blue-50 text-blue-800 border border-slate-300 transition">
+            New (<span id="cnt-New">0</span>)
+          </button>
+          <button type="button" onclick="setStatusFilter('Pending')" id="kpi-Pending"
+            class="kpi-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-amber-50 text-amber-900 border border-slate-300 transition">
+            Pending (<span id="cnt-Pending">0</span>)
+          </button>
+          <button type="button" onclick="setStatusFilter('Closed')" id="kpi-Closed"
+            class="kpi-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-emerald-50 text-emerald-800 border border-slate-300 transition">
+            Closed (<span id="cnt-Closed">0</span>)
+          </button>
+          <button type="button" onclick="setStatusFilter('OVERDUE')" id="kpi-OVERDUE"
+            class="kpi-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-rose-50 text-rose-700 border border-slate-300 transition">
+            Overdue (<span id="cnt-OVERDUE">0</span>)
+          </button>
+          <button type="button" onclick="setStatusFilter('TRASH')" id="kpi-TRASH"
+            class="kpi-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-rose-50 text-rose-800 border border-rose-200 transition">
+            Recycle Bin (<span id="cnt-TRASH">0</span>)
+          </button>
+        </div>
+
+        <!-- Secondary Summary & Cache Strip -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-0.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="summaryLabel" class="font-bold text-slate-700">Showing all points</span>
+            <button type="button" onclick="resetAllFilters()" id="resetFilterBtn"
+              class="hidden font-bold text-indigo-600 underline">
+              Reset Filters
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" onclick="flushOfflineQueue()" id="btnRetryQueue"
+              class="hidden font-bold text-amber-700 underline">
+              Push Offline Queue
+            </button>
+            <button type="button" onclick="clearLocalCachePrompt()"
+              class="font-semibold text-slate-600 hover:text-rose-700 underline">
+              Reset Local Cache
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DESKTOP TABLE HEADERS (>= 860px) -->
+      <div class="hidden min-[860px]:grid min-[860px]:grid-cols-12 gap-4 px-6 py-3.5 bg-white border-b border-slate-200 text-xs font-extrabold uppercase tracking-wider text-slate-500">
+        <div class="col-span-2">Responsible</div>
+        <div class="col-span-4">Task &amp; Area / Line</div>
+        <div class="col-span-2">Priority &amp; Target Date</div>
+        <div class="col-span-1">Status</div>
+        <div class="col-span-3 text-right">Evidence &amp; Actions</div>
+      </div>
+
+      <!-- WORKS ROWS CONTAINER -->
+      <div id="worksListBody" class="divide-y divide-slate-200">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div id="emptyStateView" class="hidden px-6 py-14 text-center">
+        <p class="text-base font-extrabold text-slate-800" id="emptyStateTitle">No MD Points Recorded Yet</p>
+        <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-1" id="emptyStateSub">
+          Tap <strong>"+ Record MD Point"</strong> or <strong>"Record Voice Note"</strong> immediately while MD is speaking so nothing is missed.
+        </p>
+        <div class="mt-4 flex flex-wrap justify-center gap-2" id="emptyStateButtons">
+          <button type="button" onclick="openCaptureModal(null, false)"
+            class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+            + Record MD Point
+          </button>
+          <button type="button" onclick="syncFromCloud(true)"
+            class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+            Refresh from InsForge
+          </button>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- CARD FOOTER BRANDING (MOVED FROM TOP TO BOTTOM AS REQUESTED)        -->
+      <!-- =================================================================== -->
+      <footer class="px-4 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-1.5 text-center sm:text-left">
+        <div class="text-xs font-extrabold text-slate-700">
+          Vinod's MD Work List &middot; <span class="font-mono font-semibold text-indigo-700">v8.0</span> &middot; InsForge Cloud
+        </div>
+        <div class="text-[11px] font-semibold text-slate-500 tracking-wide">
+          Record Immediately &middot; Follow Up &middot; Complete &middot; Report
+        </div>
+      </footer>
+
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MOBILE STICKY BOTTOM BAR (TEXT ONLY — ZERO SIDE CLIPPING)             -->
+  <!-- ===================================================================== -->
+  <div class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2.5 sm:hidden no-print shadow-lg">
+    <div class="grid grid-cols-2 gap-2">
+      <button type="button" onclick="openCaptureModal(null, true)"
+        class="py-2.5 px-3 rounded-lg bg-rose-600 active:scale-95 text-white font-extrabold text-xs tracking-wide shadow-xs">
+        Record Voice Note
+      </button>
+      <button type="button" onclick="openCaptureModal(null, false)"
+        class="py-2.5 px-3 rounded-lg bg-indigo-600 active:scale-95 text-white font-extrabold text-xs tracking-wide shadow-xs">
+        + Record MD Point
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: DUAL-MODE RECORD / UPDATE MD POINT MODAL                     -->
+  <!-- ===================================================================== -->
+  <div id="captureModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs overflow-y-auto">
+    <div class="min-h-screen sm:min-h-0 sm:my-6 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-2xl rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden">
+
+        <!-- Modal Header -->
+        <div class="px-4 sm:px-6 py-4 text-white flex items-center justify-between"
+          style="background: linear-gradient(135deg, #6d28d9 0%, #2563eb 100%);">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-white/20 text-white font-mono text-xs font-bold" id="modalPointCode">NEW POINT</span>
+              <span class="text-xs text-indigo-100 font-mono" id="modalCreatedStamp">Now</span>
+            </div>
+            <h2 class="text-base sm:text-lg font-extrabold mt-0.5" id="modalHeaderTitle">Record MD Point</h2>
+          </div>
+          <button type="button" onclick="closeCaptureModal()"
+            class="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-bold">
+            Close
+          </button>
+        </div>
+
+        <!-- Form Body -->
+        <form id="mdPointForm" onsubmit="handleSavePoint(event)" class="p-4 sm:p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+          <input type="hidden" id="editingPointId" value="" />
+
+          <!-- LOCKED ORIGINAL CONTEXT CARD (SHOWN ONLY IN UPDATE MODE) -->
+          <div id="updateLockedContextCard" class="hidden p-4 rounded-xl bg-slate-100 border-2 border-slate-300 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                Locked Original MD Instruction (Read-Only)
+              </span>
+              <span id="lockedPriorityBadge" class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-rose-600 text-white">
+                High priority
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span id="lockedFloorCode" class="px-2 py-0.5 rounded bg-indigo-900 text-white font-mono text-[11px] font-bold">GF</span>
+              <span id="lockedAreaText" class="px-2.5 py-0.5 rounded bg-white border border-slate-300 text-xs font-extrabold text-slate-900">Area</span>
+              <span id="lockedTopicText" class="px-2.5 py-0.5 rounded bg-indigo-100 text-indigo-950 text-xs font-bold">Topic</span>
+            </div>
+
+            <div class="p-3 rounded-lg bg-white border border-slate-200">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-0.5">What to Follow</div>
+              <p id="lockedActionText" class="text-sm font-bold text-slate-900 leading-snug"></p>
+            </div>
+          </div>
+
+          <!-- 1. VOICE NOTE CAPTURE (NEW = RECORD, UPDATE = APPEND-ONLY) -->
+          <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-extrabold uppercase tracking-wider text-indigo-950" id="voiceSectionLabel">
+                1. Voice Note Capture
+              </label>
+              <span id="recLiveTimer" class="hidden text-xs font-mono font-extrabold text-rose-600 rec-indicator">
+                Recording... 00:00
+              </span>
+            </div>
+
+            <div id="voiceNotesListContainer" class="hidden space-y-2"></div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="startDirectVoiceRecording()" id="btnRecStart"
+                class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-extrabold shadow-xs transition">
+                <span id="btnRecStartText">Record Voice Note</span>
+              </button>
+              <button type="button" onclick="stopDirectVoiceRecording()" id="btnRecStop"
+                class="hidden px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-extrabold shadow-xs transition">
+                Stop Recording
+              </button>
+
+              <label class="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer border border-slate-300 transition">
+                <span id="btnUploadAudioText">Select / Record Audio File</span>
+                <input type="file" accept="audio/*" capture="microphone" onchange="handleFallbackAudioFile(event)" id="fallbackAudioInput" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <!-- NEW-MODE ONLY SECTION: #2 AREA/LINE, #3 TOPIC, #4 WHAT TO FOLLOW -->
+          <div id="newModeCoreFields" class="space-y-5">
+
+            <!-- 2. AREA / LINE * (Step 1: Line/Floor Group -> Step 2: Exact Area) -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <label class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                  2. Area / Line * (Step 1: Line/Floor &rarr; Step 2: Area)
+                </label>
+                <button type="button" onclick="toggleShowAllAreas()" id="btnShowAllAreas"
+                  class="px-2.5 py-1 rounded bg-white border border-slate-300 text-[11px] font-bold text-indigo-700 hover:bg-indigo-50 transition">
+                  Show All 30
+                </button>
+              </div>
+
+              <div class="mb-2.5">
+                <div class="text-[11px] font-bold text-slate-500 mb-1.5">Step 2A — Tap Line / Floor Group First:</div>
+                <div id="lineGroupChipsContainer" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <div class="p-2.5 rounded-lg bg-white border border-slate-200 mb-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+                  <span id="step2BLabel" class="text-[11px] font-extrabold text-indigo-900">
+                    Step 2B — Tap Exact Area / Line:
+                  </span>
+                  <input type="text" id="areaQuickFilter" oninput="renderAreaChips()"
+                    placeholder="Quick search..."
+                    class="px-2 py-0.5 bg-slate-50 border border-slate-300 rounded text-[11px] text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-600 w-32 sm:w-40" />
+                </div>
+                <div id="areaChipsContainer" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-bold text-slate-600">Selected Area:</span>
+                <input type="text" id="formAreaInput"
+                  placeholder="Tap a Line/Floor above, then tap exact Area..."
+                  class="flex-1 min-w-[200px] px-3 py-2 bg-white border-2 border-indigo-300 rounded-lg text-xs sm:text-sm font-extrabold text-indigo-950 focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+              </div>
+            </div>
+
+            <!-- 3. TOPIC -->
+            <div>
+              <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2">3. Topic</label>
+              <div id="topicChipsContainer" class="flex flex-wrap gap-1.5 mb-2"></div>
+              <input type="text" id="formTopicInput"
+                placeholder="Tap a topic chip above or type custom topic..."
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white" />
+            </div>
+
+            <!-- 4. WHAT TO FOLLOW * -->
+            <div>
+              <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2">
+                4. What to Follow *
+              </label>
+              <div class="flex flex-wrap gap-1.5 mb-2" id="presetChipsContainer"></div>
+              <textarea id="formActionInput" rows="2"
+                placeholder="Tap a quick preset above or type what MD asked to follow (optional if voice note is recorded)..."
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs sm:text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white"></textarea>
+            </div>
+          </div>
+
+          <!-- 5. RESPONSIBLE * (RETAINS PREVIOUS + UPDATED HISTORY) -->
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                5. Responsible *
+              </label>
+              <span id="selectedResponsibleBadge" class="px-2.5 py-0.5 rounded bg-indigo-100 text-indigo-900 text-xs font-extrabold">
+                None selected
+              </span>
+            </div>
+
+            <div id="responsibleHistoryBox" class="hidden p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-xs space-y-1">
+              <div class="font-extrabold text-amber-950" id="responsibleCurrentPrevLine"></div>
+              <div id="responsibleTrailList" class="text-[11px] text-amber-900 space-y-0.5"></div>
+            </div>
+
+            <div id="responsibleGroupsContainer" class="space-y-2.5"></div>
+
+            <input type="hidden" id="formResponsibleBase" required />
+            <input type="hidden" id="formResponsibleGroup" value="" />
+
+            <div id="conditionalNameWrapper" class="hidden p-3 rounded-lg bg-amber-50 border-2 border-amber-400">
+              <label id="conditionalNameLabel" class="block text-xs font-extrabold text-amber-950 mb-1">
+                Enter Person Name *
+              </label>
+              <input type="text" id="formResponsibleCustomName"
+                placeholder="Type member name here..."
+                class="w-full px-3 py-2 bg-white border border-amber-400 rounded-lg text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-600" />
+            </div>
+
+            <div id="optionalExtraNameWrapper">
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">
+                Optional Person / Contact Name
+              </label>
+              <input type="text" id="formResponsibleOptionalName"
+                placeholder="Optional: e.g., Helper or shift supervisor name..."
+                class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-600" />
+            </div>
+          </div>
+
+          <!-- 6. PRIORITY (NEW MODE ONLY) & 7. STATUS (BOTH MODES) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div id="newModePriorityWrapper">
+              <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2">6. Priority</label>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" onclick="selectPriority('High priority')" id="prioBtn-High priority"
+                  class="prio-btn py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold border transition">
+                  High priority
+                </button>
+                <button type="button" onclick="selectPriority('Medium priority')" id="prioBtn-Medium priority"
+                  class="prio-btn py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold border transition">
+                  Medium priority
+                </button>
+                <button type="button" onclick="selectPriority('Low priority')" id="prioBtn-Low priority"
+                  class="prio-btn py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold border transition">
+                  Low priority
+                </button>
+              </div>
+              <input type="hidden" id="formPriorityInput" value="High priority" />
+            </div>
+
+            <div id="statusSelectorWrapper">
+              <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2">7. Status</label>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" onclick="selectStatus('New')" id="statBtn-New"
+                  class="stat-btn py-2 px-2 rounded-lg text-xs font-bold border transition">
+                  New
+                </button>
+                <button type="button" onclick="selectStatus('Pending')" id="statBtn-Pending"
+                  class="stat-btn py-2 px-2 rounded-lg text-xs font-bold border transition">
+                  Pending
+                </button>
+                <button type="button" onclick="selectStatus('Closed')" id="statBtn-Closed"
+                  class="stat-btn py-2 px-2 rounded-lg text-xs font-bold border transition">
+                  Closed
+                </button>
+              </div>
+              <input type="hidden" id="formStatusInput" value="New" />
+            </div>
+          </div>
+
+          <!-- 8. TARGET DATE & MOBILE REMINDER TIME * (EXACT TIME + HISTORY) -->
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                8. Target Date &amp; Mobile Reminder Time *
+              </label>
+              <span id="modalExtensionBadge" class="hidden px-2.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-300 text-[11px] font-extrabold">
+                Extended: 0 time(s)
+              </span>
+            </div>
+
+            <div id="dateHistoryBox" class="hidden p-2.5 rounded-lg bg-white border border-slate-300 text-xs space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-extrabold text-slate-800" id="originalDateSummaryLine">Original Target Date: -</span>
+                <span class="text-[10px] font-bold text-slate-500">All date updates preserved</span>
+              </div>
+              <div id="dateHistoryList" class="text-[11px] text-slate-700 space-y-1 pt-1 border-t border-slate-100"></div>
+            </div>
+
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" onclick="setQuickTargetDate(0)"
+                class="py-1.5 px-2 rounded-lg bg-white hover:bg-indigo-50 text-xs font-bold text-slate-700 border border-slate-300">Today</button>
+              <button type="button" onclick="setQuickTargetDate(1)"
+                class="py-1.5 px-2 rounded-lg bg-white hover:bg-indigo-50 text-xs font-bold text-slate-700 border border-slate-300">Tomorrow</button>
+              <button type="button" onclick="setQuickTargetDate(3)"
+                class="py-1.5 px-2 rounded-lg bg-white hover:bg-indigo-50 text-xs font-bold text-slate-700 border border-slate-300">+3 Days</button>
+              <button type="button" onclick="setQuickTargetDate(7)"
+                class="py-1.5 px-2 rounded-lg bg-white hover:bg-indigo-50 text-xs font-bold text-slate-700 border border-slate-300">+1 Week</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-bold text-slate-500">Quick Time:</span>
+              <button type="button" onclick="setQuickReminderTime('10:00')"
+                class="px-2.5 py-1 rounded bg-white hover:bg-indigo-50 border border-slate-300 text-[11px] font-mono font-bold text-slate-700">10:00 AM</button>
+              <button type="button" onclick="setQuickReminderTime('14:30')"
+                class="px-2.5 py-1 rounded bg-white hover:bg-indigo-50 border border-slate-300 text-[11px] font-mono font-bold text-slate-700">02:30 PM</button>
+              <button type="button" onclick="setQuickReminderTime('17:00')"
+                class="px-2.5 py-1 rounded bg-white hover:bg-indigo-50 border border-slate-300 text-[11px] font-mono font-bold text-slate-700">05:00 PM</button>
+              <button type="button" onclick="setQuickReminderTime('18:30')"
+                class="px-2.5 py-1 rounded bg-white hover:bg-indigo-50 border border-slate-300 text-[11px] font-mono font-bold text-slate-700">06:30 PM</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">Target Date *</label>
+                <input type="date" id="formTargetDateInput" required
+                  class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">Exact Mobile Reminder Time</label>
+                <input type="time" id="formReminderTimeInput" value="10:00"
+                  class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+              </div>
+            </div>
+
+            <label class="inline-flex items-center gap-2 pt-1 cursor-pointer select-none">
+              <input type="checkbox" id="chkDownloadIcsOnSave"
+                class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600" />
+              <span class="text-xs font-bold text-indigo-900">
+                Download Exact-Time Mobile Calendar Reminder (.ics alarm at chosen time) on Save
+              </span>
+            </label>
+          </div>
+
+          <!-- 9. PHOTO EVIDENCE & FOLLOW-UP / CLOSURE REMARK -->
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700">
+              9. Photo Evidence &amp; Follow-Up / Closure Remark
+            </label>
+
+            <!-- NEW MODE PHOTO GRID -->
+            <div id="newModePhotoGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-bold text-rose-700">Before Photo</span>
+                  <button type="button" onclick="clearNewBeforePhoto()" id="clearBeforePhotoBtn" class="hidden text-[11px] font-bold text-rose-600 underline">Remove</button>
+                </div>
+                <label class="flex flex-col items-center justify-center h-24 border border-dashed border-slate-300 hover:border-indigo-500 rounded-lg cursor-pointer bg-slate-50 overflow-hidden">
+                  <img id="beforePhotoPreview" class="hidden w-full h-full object-cover" alt="Before Photo" />
+                  <span id="beforePhotoPlaceholder" class="text-xs font-semibold text-slate-500 text-center px-2">Tap to Attach Before Photo</span>
+                  <input type="file" accept="image/*" capture="environment" onchange="handleNewPhotoUpload(event, 'before')" id="beforePhotoInput" class="hidden" />
+                </label>
+              </div>
+
+              <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-bold text-emerald-700">After Photo (Optional)</span>
+                  <button type="button" onclick="clearNewAfterPhoto()" id="clearNewAfterPhotoBtn" class="hidden text-[11px] font-bold text-rose-600 underline">Remove</button>
+                </div>
+                <label class="flex flex-col items-center justify-center h-24 border border-dashed border-slate-300 hover:border-emerald-500 rounded-lg cursor-pointer bg-slate-50 overflow-hidden">
+                  <img id="newAfterPhotoPreview" class="hidden w-full h-full object-cover" alt="After Photo" />
+                  <span id="newAfterPhotoPlaceholder" class="text-xs font-semibold text-slate-500 text-center px-2">Tap to Attach After Photo</span>
+                  <input type="file" accept="image/*" capture="environment" onchange="handleNewPhotoUpload(event, 'after')" id="newAfterPhotoInput" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <!-- UPDATE MODE PHOTO SECTION -->
+            <div id="updateModePhotoSection" class="hidden space-y-3">
+              <div class="p-2.5 rounded-lg bg-white border border-slate-300">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-700">
+                    Original Before Photo (Locked)
+                  </span>
+                  <span class="text-[10px] font-semibold text-slate-400">Cannot be overwritten</span>
+                </div>
+                <div id="updateLockedBeforeBox" class="h-24 rounded-lg bg-slate-100 flex items-center justify-center overflow-hidden">
+                  <span class="text-xs text-slate-400">No Before Photo recorded originally</span>
+                </div>
+              </div>
+
+              <div id="existingProgressPhotosBox" class="hidden p-2.5 rounded-lg bg-white border border-amber-200">
+                <div class="text-[11px] font-extrabold text-amber-900 mb-1.5">
+                  Previously Added Progress Photos (<span id="progressPhotoCount">0</span>)
+                </div>
+                <div id="existingProgressPhotosGrid" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="bg-white p-2.5 rounded-lg border border-amber-300">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-bold text-amber-800">Add Updated Progress Photo</span>
+                    <button type="button" onclick="clearStagedProgressPhoto()" id="clearProgressPhotoBtn" class="hidden text-[11px] font-bold text-rose-600 underline">Remove</button>
+                  </div>
+                  <label class="flex flex-col items-center justify-center h-24 border border-dashed border-amber-400 hover:border-amber-600 rounded-lg cursor-pointer bg-amber-50/40 overflow-hidden">
+                    <img id="progressPhotoPreview" class="hidden w-full h-full object-cover" alt="Updated Progress Photo" />
+                    <span id="progressPhotoPlaceholder" class="text-xs font-semibold text-amber-900 text-center px-2">Tap to Add Progress Photo</span>
+                    <input type="file" accept="image/*" capture="environment" onchange="handleUpdatePhotoUpload(event, 'progress')" id="progressPhotoInput" class="hidden" />
+                  </label>
+                </div>
+
+                <div class="bg-white p-2.5 rounded-lg border border-emerald-300">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-bold text-emerald-800">After Photo (Closing / Completed)</span>
+                    <button type="button" onclick="clearUpdateAfterPhoto()" id="clearUpdateAfterPhotoBtn" class="hidden text-[11px] font-bold text-rose-600 underline">Remove</button>
+                  </div>
+                  <label class="flex flex-col items-center justify-center h-24 border border-dashed border-emerald-400 hover:border-emerald-600 rounded-lg cursor-pointer bg-emerald-50/40 overflow-hidden">
+                    <img id="updateAfterPhotoPreview" class="hidden w-full h-full object-cover" alt="After Photo" />
+                    <span id="updateAfterPhotoPlaceholder" class="text-xs font-semibold text-emerald-900 text-center px-2">Tap for After Photo (Task Completed)</span>
+                    <input type="file" accept="image/*" capture="environment" onchange="handleUpdatePhotoUpload(event, 'after')" id="updateAfterPhotoInput" class="hidden" />
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div id="previousRemarksBox" class="hidden p-2.5 rounded-lg bg-white border border-slate-200 text-xs space-y-1">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Previous Follow-Up / Closure Remarks</div>
+              <div id="previousRemarksList" class="text-xs text-slate-700 space-y-1"></div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                Follow-Up / Closure Remark
+              </label>
+              <input type="text" id="formRemarksInput" placeholder="Enter follow-up update or task completion note..."
+                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+            </div>
+          </div>
+
+          <!-- Form Buttons -->
+          <div class="grid grid-cols-3 gap-2.5 pt-1">
+            <button type="button" onclick="closeCaptureModal()"
+              class="col-span-1 py-2.5 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm">
+              Cancel
+            </button>
+            <button type="submit" id="btnSubmitWork"
+              class="col-span-2 py-2.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:scale-99 text-white font-extrabold text-xs sm:text-sm shadow-md">
+              <span id="saveBtnText">Save &amp; Sync to InsForge</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: FULL-SCREEN PHOTO LIGHTBOX GALLERY                           -->
+  <!-- ===================================================================== -->
+  <div id="photoViewerModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6" onclick="closePhotoViewer()">
+    <div class="bg-white rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="px-4 sm:px-6 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <div class="min-w-0 pr-2">
+          <span class="text-xs font-mono font-bold text-indigo-600" id="viewerMetaLabel">DETAILS</span>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900 truncate" id="viewerTitleLabel">Photo Evidence</h3>
+        </div>
+        <button type="button" onclick="closePhotoViewer()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0">
+          Close
+        </button>
+      </div>
+      <div id="viewerGalleryBody" class="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[80vh] overflow-y-auto bg-slate-50">
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: INSFORGE DB SETUP SQL SCHEMA HELPER                          -->
+  <!-- ===================================================================== -->
+  <div id="sqlHelpModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeSqlHelpModal()">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-extrabold text-sm">InsForge DB Setup SQL (v8.0 — Audit Trail &amp; Recycle Bin)</h3>
+        <button type="button" onclick="closeSqlHelpModal()" class="text-xs font-bold bg-slate-700 px-2.5 py-1 rounded">Close</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs text-slate-700 max-h-[80vh] overflow-y-auto">
+        <p class="font-semibold">1. Ensure Public Storage Bucket <span class="font-mono font-bold text-indigo-700">md-works</span> exists in InsForge Storage.</p>
+        <p class="font-semibold">2. Run this SQL in InsForge SQL Editor (safe to run on existing <span class="font-mono font-bold">md_works</span> table):</p>
+        <pre id="sqlSnippetBox" class="p-3 rounded-lg bg-slate-900 text-emerald-300 font-mono text-[11px] overflow-x-auto select-all">create table if not exists public.md_works (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  area text not null,
+  topic text,
+  what_to_follow text not null,
+  responsible text not null,
+  responsible_name text,
+  priority text default 'Medium priority',
+  status text default 'New',
+  target_date date,
+  reminder_time text,
+  voice_note_url text,
+  voice_notes jsonb default '[]'::jsonb,
+  responsible_history jsonb default '[]'::jsonb,
+  date_history jsonb default '[]'::jsonb,
+  late_extension_count int default 0,
+  before_photo_url text,
+  progress_photos jsonb default '[]'::jsonb,
+  after_photo_url text,
+  closure_remark text,
+  closed_at timestamptz,
+  is_deleted boolean default false,
+  deleted_at timestamptz
+);
+
+alter table public.md_works add column if not exists reminder_time text;
+alter table public.md_works add column if not exists voice_notes jsonb default '[]'::jsonb;
+alter table public.md_works add column if not exists responsible_history jsonb default '[]'::jsonb;
+alter table public.md_works add column if not exists date_history jsonb default '[]'::jsonb;
+alter table public.md_works add column if not exists late_extension_count int default 0;
+alter table public.md_works add column if not exists progress_photos jsonb default '[]'::jsonb;
+alter table public.md_works add column if not exists is_deleted boolean default false;
+alter table public.md_works add column if not exists deleted_at timestamptz;
+
+alter table public.md_works enable row level security;
+drop policy if exists "Allow all operations for md_works" on public.md_works;
+create policy "Allow all operations for md_works"
+on public.md_works
+for all
+using (true)
+with check (true);</pre>
+        <div class="flex justify-end">
+          <button type="button" onclick="copySqlSnippet()" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs">
+            Copy SQL
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CUSTOM CONFIRMATION DIALOG & TOAST (NO BROWSER ALERT/CONFIRM)         -->
+  <!-- ===================================================================== -->
+  <div id="confirmDialogModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl">
+      <h3 class="text-base font-extrabold text-slate-900" id="confirmTitle">Confirm</h3>
+      <p class="text-xs sm:text-sm text-slate-600 mt-1" id="confirmMessage">Are you sure?</p>
+      <div class="grid grid-cols-2 gap-2 mt-5">
+        <button type="button" onclick="closeConfirmDialog()" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm">Cancel</button>
+        <button type="button" id="confirmProceedBtn" class="py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBanner" class="fixed bottom-16 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-4 py-2 rounded-full shadow-xl text-xs font-bold whitespace-nowrap">
+    Saved
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT (v8.0 — EXACT-TIME .ICS, 3-DOTS MENU & STATUS) -->
+  <!-- ===================================================================== -->
+  <script>
+    const APP_VERSION = 'v8.0';
+    const STORAGE_CACHE_KEY = 'vinods_md_works_v8';
+    const STORAGE_QUEUE_KEY = 'vinods_md_works_v8_offline_queue';
+    const STORAGE_CFG_KEY   = 'vinods_md_works_v8_insforge_cfg';
+
+    // Pre-configured InsForge Cloud DB Credentials
+    const INSFORGE_URL = 'https://ph4sqea9.ap-southeast.insforge.app';
+    const INSFORGE_KEY = 'ik_ea8b4eb5549bbdb0d262357ea2e81d4e';
+    const TABLE_NAME   = 'md_works';
+    const BUCKET_NAME  = 'md-works';
+
+    // 1. TWO-STEP LINE / FLOOR GROUPS -> EXACT 30 AREAS
+    const LINE_GROUPS = [
+      {
+        id: 'OUTSIDE',
+        label: 'Outside & Gates',
+        areas: ['Outside-Front side', 'Outside-HDFC side', 'Main Gate', 'HDFC Gate']
+      },
+      {
+        id: 'GF',
+        label: 'GF (Ground Floor)',
+        areas: ['GF -MD Office', 'GF New Barrel Line', 'GF Old Store', 'GF Old Barrel line', 'GF Back side lane', 'GF Roto']
+      },
+      {
+        id: 'FF',
+        label: 'FF (First Floor)',
+        areas: ['FF A2', 'FF ZN Fe', 'FF A3', 'FF A1', 'FF Inspection', 'FF Paint shop', 'FF Office Area']
+      },
+      {
+        id: 'SF',
+        label: 'SF (Second Floor)',
+        areas: ['SF Nickel Line Precleaning', 'SF Nickel Line Autoline Old', 'SF Nickel Line Manual', 'SF Nickel Line New Autoline']
+      },
+      {
+        id: 'TF',
+        label: 'TF (Third Floor)',
+        areas: ['TF - Canteen', 'TF - Old Chemical Store', 'TF - Backside', 'TF - Maintenance', 'TF - Nex Extened line']
+      },
+      {
+        id: 'MEZZ',
+        label: 'Mezzanine & ETP',
+        areas: ['Mezzanine Billing', 'Mezzanine Old Chemical store', 'Mezzanine Electrical store', 'ETP']
+      }
+    ];
+
+    const ALL_AREAS_FLAT = LINE_GROUPS.flatMap(g =>
+      g.areas.map(name => ({ name, groupId: g.id, groupLabel: g.label }))
+    );
+
+    // 2. TOPICS CHIPS
+    const TOPICS_LIST = [
+      'Safety & 6S',
+      'Quality / CQI-11',
+      'Breakdown / Maintenance',
+      'Housekeeping / Painting',
+      'Civil / Flooring',
+      'Electrical / Utilities',
+      'Production / Process',
+      'Material / Store',
+      'Manpower / Discipline',
+      'Other'
+    ];
+
+    // 3. WHAT TO FOLLOW QUICK PRESETS
+    const ACTION_PRESETS = [
+      'Clean & arrange area',
+      'Rectify leakage / damage',
+      'Repaint / civil repair',
+      'Electrical repair / wiring',
+      'Fabricate / weld guard',
+      'Display board / labeling',
+      'Follow up with vendor',
+      'Verify & close today'
+    ];
+
+    // 4. RESPONSIBLE CATEGORIZED GROUPS
+    const RESPONSIBLE_GROUPS = [
+      {
+        category: 'Independent',
+        badgeClass: 'bg-slate-200 text-slate-800',
+        members: ['ETP', 'Store', 'Security']
+      },
+      {
+        category: 'Staff',
+        badgeClass: 'bg-blue-100 text-blue-900',
+        members: ['HR', 'Accounts', 'Anand Sk', 'Keshav Reddy']
+      },
+      {
+        category: 'Maintenance',
+        badgeClass: 'bg-amber-100 text-amber-900',
+        members: ['Thiru', 'Anand Electrician', 'Welder']
+      },
+      {
+        category: 'Vendor',
+        badgeClass: 'bg-purple-100 text-purple-900',
+        members: [
+          'Painter Pandit',
+          'Carpenter Govind',
+          'Plumber Ramamurthy',
+          'Civil Murugan',
+          'Civil Anand',
+          'Acid Tiles Mennnappa',
+          'Tile Santhosh'
+        ]
+      },
+      {
+        category: 'Custom',
+        badgeClass: 'bg-emerald-100 text-emerald-900',
+        members: ['Project team', 'Operator']
+      }
+    ];
+
+    const ALL_RESPONSIBLE_FLAT = RESPONSIBLE_GROUPS.flatMap(g =>
+      g.members.map(name => ({ name, category: g.category, badgeClass: g.badgeClass }))
+    );
+
+    // -------------------------------------------------------------------------
+    // APPLICATION STATE
+    // -------------------------------------------------------------------------
+    let cloudConfig = {
+      url: INSFORGE_URL,
+      key: INSFORGE_KEY
+    };
+    let activeDbEndpointStyle = null;
+    let activeStorageEndpointStyle = null;
+    let dbSupportsExtendedColumns = true;
+
+    let mdWorks = [];
+    let offlineQueue = [];
+    let activeStatusFilter = 'ALL';
+
+    let selectedLineGroupId = 'GF';
+    let showAll30Areas = false;
+
+    let modalVoiceNotes = [];
+    let modalBeforePhoto = '';
+    let modalNewAfterPhoto = '';
+    let modalExistingProgressPhotos = [];
+    let modalStagedProgressPhoto = '';
+    let modalUpdateAfterPhoto = '';
+
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let micStream = null;
+    let timerInterval = null;
+    let recordedSec = 0;
+
+    // -------------------------------------------------------------------------
+    // INITIALIZATION
+    // -------------------------------------------------------------------------
+    window.onload = async function () {
+      loadCloudConfig();
+      loadLocalCache();
+      renderModalChips();
+      populateResponsibleDropdown();
+      document.getElementById('printDateStamp').textContent =
+        'Printed: ' + new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      renderWorksList();
+
+      if (offlineQueue.length > 0) {
+        await flushOfflineQueue(true);
+      }
+      await syncFromCloud(false);
+    };
+
+    // -------------------------------------------------------------------------
+    // VERTICAL THREE-DOTS ('⋮') MENU & LIVE STATUS INDICATOR
+    // -------------------------------------------------------------------------
+    function toggleThreeDotsMenu(event) {
+      event.stopPropagation();
+      document.getElementById('threeDotsDropdown').classList.toggle('hidden');
+    }
+
+    function closeThreeDotsMenuOutside(event) {
+      const wrapper = document.getElementById('threeDotsWrapper');
+      const dropdown = document.getElementById('threeDotsDropdown');
+      if (wrapper && dropdown && !wrapper.contains(event.target)) {
+        dropdown.classList.add('hidden');
+      }
+    }
+
+    function handleMenuAction(action) {
+      document.getElementById('threeDotsDropdown').classList.add('hidden');
+      if (action === 'sync') syncFromCloud(true);
+      else if (action === 'voice') openCaptureModal(null, true);
+      else if (action === 'sql') showSqlHelpModal();
+      else if (action === 'configure') toggleCloudSettings();
+      else if (action === 'csv') exportToCSV();
+      else if (action === 'print') window.print();
+    }
+
+    function setCloudConnectionState(state, detailText = '') {
+      const dot = document.getElementById('cloudStatusDot');
+      const label = document.getElementById('cloudStatusLabel');
+      const diag = document.getElementById('cloudDiagnosticText');
+
+      if (state === 'connected') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+        label.textContent = 'Connected to InsForge';
+        diag.textContent = detailText || 'Connected to InsForge';
+      } else if (state === 'syncing') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 status-dot-pulse shrink-0';
+        label.textContent = 'Synchronizing...';
+        diag.textContent = detailText || 'Synchronizing with InsForge...';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
+        label.textContent = 'Offline';
+        diag.textContent = detailText || 'Offline (Local storage active)';
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // CONFIGURATION & SQL HELPER
+    // -------------------------------------------------------------------------
+    function loadCloudConfig() {
+      try {
+        const saved = localStorage.getItem(STORAGE_CFG_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.url) cloudConfig.url = parsed.url.replace(/\/+$/, '');
+          if (parsed.key) cloudConfig.key = parsed.key.trim();
+        }
+      } catch (e) {}
+      document.getElementById('cfgInsforgeUrl').value = cloudConfig.url;
+      document.getElementById('cfgInsforgeKey').value = cloudConfig.key;
+    }
+
+    function saveCloudSettings() {
+      const urlVal = document.getElementById('cfgInsforgeUrl').value.trim().replace(/\/+$/, '');
+      const keyVal = document.getElementById('cfgInsforgeKey').value.trim();
+      if (!urlVal || !keyVal) {
+        showToast('Please enter both InsForge URL and API Key');
+        return;
+      }
+      cloudConfig.url = urlVal;
+      cloudConfig.key = keyVal;
+      activeDbEndpointStyle = null;
+      activeStorageEndpointStyle = null;
+      dbSupportsExtendedColumns = true;
+      localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(cloudConfig));
+      showToast('DB settings saved');
+      syncFromCloud(true);
+    }
+
+    function toggleCloudSettings() {
+      document.getElementById('cloudSettingsPanel').classList.toggle('hidden');
+    }
+
+    function showSqlHelpModal() {
+      document.getElementById('sqlHelpModal').classList.remove('hidden');
+    }
+
+    function closeSqlHelpModal() {
+      document.getElementById('sqlHelpModal').classList.add('hidden');
+    }
+
+    function copySqlSnippet() {
+      const text = document.getElementById('sqlSnippetBox').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('DB Setup SQL copied to clipboard');
+    }
+
+    // -------------------------------------------------------------------------
+    // ROW NORMALIZATION & METADATA SERIALIZATION
+    // -------------------------------------------------------------------------
+    function safeParseArray(val) {
+      if (Array.isArray(val)) return val;
+      if (typeof val === 'string' && val.trim().startsWith('[')) {
+        try {
+          const p = JSON.parse(val);
+          return Array.isArray(p) ? p : [];
+        } catch (e) {}
+      }
+      return [];
+    }
+
+    function normalizeWorkRecord(raw) {
+      const r = { ...raw };
+
+      let embeddedMeta = null;
+      let cleanRemark = r.closure_remark || '';
+      const metaMatch = cleanRemark.match(/\|\|V7META:(\{[\s\S]*\})$/);
+      if (metaMatch) {
+        try {
+          embeddedMeta = JSON.parse(metaMatch[1]);
+        } catch (e) {}
+        cleanRemark = cleanRemark.replace(/\s*\|\|V7META:\{[\s\S]*\}$/, '').trim();
+      }
+
+      r.closure_remark = cleanRemark;
+
+      let vNotes = safeParseArray(r.voice_notes);
+      if (vNotes.length === 0 && embeddedMeta && Array.isArray(embeddedMeta.voice_notes)) {
+        vNotes = embeddedMeta.voice_notes;
+      }
+      if (vNotes.length === 0 && r.voice_note_url) {
+        vNotes = [{
+          url: r.voice_note_url,
+          label: 'Original Voice Note',
+          recorded_at: r.created_at || new Date().toISOString()
+        }];
+      }
+      r.voice_notes = vNotes;
+
+      let respHist = safeParseArray(r.responsible_history);
+      if (respHist.length === 0 && embeddedMeta && Array.isArray(embeddedMeta.responsible_history)) {
+        respHist = embeddedMeta.responsible_history;
+      }
+      if (respHist.length === 0 && r.responsible) {
+        respHist = [{
+          display: formatResponsibleParts(r.responsible, r.responsible_name),
+          responsible: r.responsible,
+          responsible_name: r.responsible_name || null,
+          changed_at: r.created_at || new Date().toISOString()
+        }];
+      }
+      r.responsible_history = respHist;
+
+      let dateHist = safeParseArray(r.date_history);
+      if (dateHist.length === 0 && embeddedMeta && Array.isArray(embeddedMeta.date_history)) {
+        dateHist = embeddedMeta.date_history;
+      }
+      if (dateHist.length === 0 && r.target_date) {
+        dateHist = [{
+          old_date: null,
+          new_date: String(r.target_date).split('T')[0],
+          reminder_time: r.reminder_time || (embeddedMeta?.reminder_time || '10:00'),
+          is_late: false,
+          note: 'Initial Target Date',
+          changed_at: r.created_at || new Date().toISOString()
+        }];
+      }
+      r.date_history = dateHist;
+
+      const extFromMeta = embeddedMeta && typeof embeddedMeta.late_extension_count === 'number'
+        ? embeddedMeta.late_extension_count
+        : 0;
+      r.late_extension_count = typeof r.late_extension_count === 'number'
+        ? r.late_extension_count
+        : extFromMeta;
+
+      r.reminder_time = r.reminder_time || (embeddedMeta?.reminder_time || '10:00');
+
+      let progPhotos = safeParseArray(r.progress_photos);
+      if (progPhotos.length === 0 && embeddedMeta && Array.isArray(embeddedMeta.progress_photos)) {
+        progPhotos = embeddedMeta.progress_photos;
+      }
+      r.progress_photos = progPhotos;
+
+      r.is_deleted = Boolean(r.is_deleted || (embeddedMeta && embeddedMeta.is_deleted));
+      r.deleted_at = r.deleted_at || (embeddedMeta && embeddedMeta.deleted_at) || null;
+
+      return r;
+    }
+
+    function preparePayloadForDb(fullPayload) {
+      if (dbSupportsExtendedColumns) {
+        return { ...fullPayload };
+      }
+
+      const metaBlob = {
+        reminder_time: fullPayload.reminder_time || '10:00',
+        voice_notes: fullPayload.voice_notes || [],
+        responsible_history: fullPayload.responsible_history || [],
+        date_history: fullPayload.date_history || [],
+        late_extension_count: fullPayload.late_extension_count || 0,
+        progress_photos: fullPayload.progress_photos || [],
+        is_deleted: Boolean(fullPayload.is_deleted),
+        deleted_at: fullPayload.deleted_at || null
+      };
+
+      const baseRemark = (fullPayload.closure_remark || '').trim();
+      const packedRemark = `${baseRemark} ||V7META:${JSON.stringify(metaBlob)}`.trim();
+
+      return {
+        area: fullPayload.area,
+        topic: fullPayload.topic,
+        what_to_follow: fullPayload.what_to_follow,
+        responsible: fullPayload.responsible,
+        responsible_name: fullPayload.responsible_name,
+        priority: fullPayload.priority,
+        status: fullPayload.status,
+        target_date: fullPayload.target_date,
+        voice_note_url: fullPayload.voice_note_url || (fullPayload.voice_notes?.[0]?.url || null),
+        before_photo_url: fullPayload.before_photo_url,
+        after_photo_url: fullPayload.after_photo_url,
+        closure_remark: packedRemark,
+        closed_at: fullPayload.closed_at
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // LOCAL CACHE & OFFLINE QUEUE
+    // -------------------------------------------------------------------------
+    function loadLocalCache() {
+      try {
+        // Migrate from v7 cache automatically if v8 cache is empty
+        const cached = localStorage.getItem(STORAGE_CACHE_KEY) || localStorage.getItem('md_works_v7_cache');
+        if (cached) {
+          mdWorks = JSON.parse(cached).map(normalizeWorkRecord);
+        }
+        const q = localStorage.getItem(STORAGE_QUEUE_KEY) || localStorage.getItem('md_works_v7_offline_queue');
+        if (q) offlineQueue = JSON.parse(q);
+      } catch (e) {
+        mdWorks = [];
+        offlineQueue = [];
+      }
+      updateQueueBadge();
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(mdWorks));
+        localStorage.setItem(STORAGE_QUEUE_KEY, JSON.stringify(offlineQueue));
+      } catch (e) {
+        showToast('Local storage full — sync to cloud & clear cache');
+      }
+      updateQueueBadge();
+    }
+
+    function updateQueueBadge() {
+      const badge = document.getElementById('pendingQueueBadge');
+      const retryBtn = document.getElementById('btnRetryQueue');
+      if (offlineQueue.length > 0) {
+        badge.textContent = `${offlineQueue.length} queued`;
+        badge.classList.remove('hidden');
+        retryBtn.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+        retryBtn.classList.add('hidden');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // INSFORGE REST API & STORAGE ADAPTER
+    // -------------------------------------------------------------------------
+    function getAuthHeaders(includeJson = true) {
+      const headers = {
+        'apikey': cloudConfig.key,
+        'Authorization': `Bearer ${cloudConfig.key}`
+      };
+      if (includeJson) {
+        headers['Content-Type'] = 'application/json';
+        headers['Prefer'] = 'return=representation';
+      }
+      return headers;
+    }
+
+    async function insforgeDbRequest(method, queryOrId = '', bodyObj = null) {
+      const base = cloudConfig.url;
+      const candidates = activeDbEndpointStyle === 'postgrest'
+        ? ['postgrest', 'insforge']
+        : ['insforge', 'postgrest'];
+
+      let lastErr = null;
+
+      for (const style of candidates) {
+        const url = style === 'insforge'
+          ? `${base}/api/database/records/${TABLE_NAME}${queryOrId}`
+          : `${base}/rest/v1/${TABLE_NAME}${queryOrId}`;
+
+        try {
+          const payloadToSend = bodyObj
+            ? (Array.isArray(bodyObj) ? bodyObj.map(preparePayloadForDb) : preparePayloadForDb(bodyObj))
+            : null;
+
+          const opts = {
+            method,
+            headers: getAuthHeaders(payloadToSend !== null)
+          };
+          if (payloadToSend !== null) {
+            opts.body = JSON.stringify(payloadToSend);
+          }
+
+          const res = await fetch(url, opts);
+          if (res.ok) {
+            activeDbEndpointStyle = style;
+            const text = await res.text();
+            return text ? JSON.parse(text) : [];
+          } else {
+            const errTxt = await res.text();
+            lastErr = new Error(`HTTP ${res.status}: ${errTxt}`);
+
+            if (bodyObj && dbSupportsExtendedColumns && (
+              errTxt.includes('voice_notes') ||
+              errTxt.includes('responsible_history') ||
+              errTxt.includes('date_history') ||
+              errTxt.includes('late_extension_count') ||
+              errTxt.includes('progress_photos') ||
+              errTxt.includes('is_deleted') ||
+              errTxt.includes('reminder_time')
+            )) {
+              dbSupportsExtendedColumns = false;
+              const safeBody = Array.isArray(bodyObj)
+                ? bodyObj.map(preparePayloadForDb)
+                : preparePayloadForDb(bodyObj);
+              const retryRes = await fetch(url, {
+                method,
+                headers: getAuthHeaders(true),
+                body: JSON.stringify(safeBody)
+              });
+              if (retryRes.ok) {
+                activeDbEndpointStyle = style;
+                const retryText = await retryRes.text();
+                return retryText ? JSON.parse(retryText) : [];
+              }
+            }
+
+            if (res.status !== 404) {
+              throw lastErr;
+            }
+          }
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('InsForge DB connection failed');
+    }
+
+    async function uploadMediaToInsForge(dataUrl, folder, ext) {
+      if (!dataUrl || !dataUrl.startsWith('data:')) {
+        return dataUrl || '';
+      }
+
+      try {
+        const resBlob = await fetch(dataUrl);
+        const blob = await resBlob.blob();
+        const fileName = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+        const base = cloudConfig.url;
+
+        const storageCandidates = activeStorageEndpointStyle === 'postgrest'
+          ? ['postgrest', 'insforge']
+          : ['insforge', 'postgrest'];
+
+        for (const style of storageCandidates) {
+          const uploadUrl = style === 'insforge'
+            ? `${base}/api/storage/buckets/${BUCKET_NAME}/objects/${fileName}`
+            : `${base}/storage/v1/object/${BUCKET_NAME}/${fileName}`;
+
+          try {
+            const uploadRes = await fetch(uploadUrl, {
+              method: 'POST',
+              headers: {
+                'apikey': cloudConfig.key,
+                'Authorization': `Bearer ${cloudConfig.key}`,
+                'Content-Type': blob.type || 'application/octet-stream',
+                'x-upsert': 'true'
+              },
+              body: blob
+            });
+
+            if (uploadRes.ok) {
+              activeStorageEndpointStyle = style;
+              if (style === 'insforge') {
+                return `${base}/api/storage/buckets/${BUCKET_NAME}/objects/${fileName}`;
+              } else {
+                return `${base}/storage/v1/object/public/${BUCKET_NAME}/${fileName}`;
+              }
+            }
+          } catch (innerErr) {}
+        }
+      } catch (e) {}
+
+      return dataUrl;
+    }
+
+    async function syncFromCloud(showFeedback = false) {
+      setCloudConnectionState('syncing', 'Synchronizing with InsForge...');
+
+      try {
+        const rows = await insforgeDbRequest('GET', '?order=created_at.desc');
+        if (Array.isArray(rows)) {
+          const normalizedRows = rows.map(normalizeWorkRecord);
+          const offlineCreates = offlineQueue
+            .filter(q => q.op === 'INSERT')
+            .map(q => normalizeWorkRecord(q.payload));
+
+          mdWorks = [...offlineCreates, ...normalizedRows];
+          saveLocalCache();
+          populateResponsibleDropdown();
+          renderWorksList();
+
+          const nowTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+          setCloudConnectionState('connected', `Connected to InsForge · Last sync ${nowTime}`);
+          if (showFeedback) showToast(`Synced with InsForge (${normalizedRows.length} records)`);
+        }
+      } catch (err) {
+        setCloudConnectionState('offline', 'Offline — using local storage');
+        if (showFeedback) {
+          showToast('Offline — could not reach InsForge');
+        }
+      }
+    }
+
+    async function flushOfflineQueue(silent = false) {
+      if (offlineQueue.length === 0) return;
+      setCloudConnectionState('syncing', 'Pushing offline queue...');
+      const remaining = [];
+
+      for (const task of offlineQueue) {
+        try {
+          if (task.op === 'INSERT') {
+            const p = { ...task.payload };
+            delete p.id;
+            delete p._isOffline;
+            p.voice_notes = await uploadVoiceNotesList(p.voice_notes || []);
+            p.voice_note_url = p.voice_notes[0]?.url || null;
+            if (p.before_photo_url?.startsWith('data:')) {
+              p.before_photo_url = await uploadMediaToInsForge(p.before_photo_url, 'photos', 'jpg');
+            }
+            if (p.after_photo_url?.startsWith('data:')) {
+              p.after_photo_url = await uploadMediaToInsForge(p.after_photo_url, 'photos', 'jpg');
+            }
+            p.progress_photos = await uploadProgressPhotosList(p.progress_photos || []);
+            await insforgeDbRequest('POST', '', [p]);
+          } else if (task.op === 'UPDATE') {
+            const p = { ...task.payload };
+            if (p.voice_notes) {
+              p.voice_notes = await uploadVoiceNotesList(p.voice_notes);
+              p.voice_note_url = p.voice_notes[0]?.url || null;
+            }
+            if (p.before_photo_url?.startsWith('data:')) {
+              p.before_photo_url = await uploadMediaToInsForge(p.before_photo_url, 'photos', 'jpg');
+            }
+            if (p.after_photo_url?.startsWith('data:')) {
+              p.after_photo_url = await uploadMediaToInsForge(p.after_photo_url, 'photos', 'jpg');
+            }
+            if (p.progress_photos) {
+              p.progress_photos = await uploadProgressPhotosList(p.progress_photos);
+            }
+            await insforgeDbRequest('PATCH', `?id=eq.${task.id}`, p);
+          } else if (task.op === 'DELETE') {
+            await insforgeDbRequest('DELETE', `?id=eq.${task.id}`);
+          }
+        } catch (err) {
+          remaining.push(task);
+        }
+      }
+
+      offlineQueue = remaining;
+      saveLocalCache();
+      if (!silent) {
+        if (remaining.length === 0) {
+          showToast('Offline queue pushed to InsForge');
+          syncFromCloud(false);
+        } else {
+          setCloudConnectionState('offline', `${remaining.length} item(s) still queued offline`);
+          showToast(`${remaining.length} item(s) still queued offline`);
+        }
+      }
+    }
+
+    async function uploadVoiceNotesList(list) {
+      const out = [];
+      for (const vn of list) {
+        if (vn.url && vn.url.startsWith('data:')) {
+          const uploadedUrl = await uploadMediaToInsForge(vn.url, 'audio', 'webm');
+          out.push({ ...vn, url: uploadedUrl });
+        } else {
+          out.push(vn);
+        }
+      }
+      return out;
+    }
+
+    async function uploadProgressPhotosList(list) {
+      const out = [];
+      for (const ph of list) {
+        if (ph.url && ph.url.startsWith('data:')) {
+          const uploadedUrl = await uploadMediaToInsForge(ph.url, 'photos', 'jpg');
+          out.push({ ...ph, url: uploadedUrl });
+        } else {
+          out.push(ph);
+        }
+      }
+      return out;
+    }
+
+    // -------------------------------------------------------------------------
+    // DIRECT VOICE RECORDING (NEW = RECORD, UPDATE = APPEND-ONLY)
+    // -------------------------------------------------------------------------
+    async function startDirectVoiceRecording() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        showToast('Opening mobile mic audio recorder...');
+        document.getElementById('fallbackAudioInput').click();
+        return;
+      }
+
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+
+        let mimeType = '';
+        if (MediaRecorder.isTypeSupported('audio/webm')) {
+          mimeType = 'audio/webm';
+        } else if (MediaRecorder.isTypeSupported('audio/mp4')) {
+          mimeType = 'audio/mp4';
+        }
+
+        mediaRecorder = mimeType
+          ? new MediaRecorder(micStream, { mimeType })
+          : new MediaRecorder(micStream);
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) {
+            audioChunks.push(ev.data);
+          }
+        };
+
+        mediaRecorder.onstop = () => {
+          const type = mediaRecorder.mimeType || 'audio/webm';
+          const blob = new Blob(audioChunks, { type });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            appendVoiceNoteToModal(reader.result);
+            showToast('Voice note added');
+          };
+          reader.readAsDataURL(blob);
+
+          if (micStream) {
+            micStream.getTracks().forEach(t => t.stop());
+            micStream = null;
+          }
+        };
+
+        mediaRecorder.start();
+        recordedSec = 0;
+        setRecordingButtonsState(true);
+        timerInterval = setInterval(() => {
+          recordedSec++;
+          const mm = String(Math.floor(recordedSec / 60)).padStart(2, '0');
+          const ss = String(recordedSec % 60).padStart(2, '0');
+          document.getElementById('recLiveTimer').textContent = `Recording... ${mm}:${ss}`;
+        }, 1000);
+      } catch (err) {
+        showToast('Mic blocked — opening audio file picker...');
+        document.getElementById('fallbackAudioInput').click();
+      }
+    }
+
+    function stopDirectVoiceRecording() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+      setRecordingButtonsState(false);
+    }
+
+    function setRecordingButtonsState(isRec) {
+      const startBtn = document.getElementById('btnRecStart');
+      const stopBtn = document.getElementById('btnRecStop');
+      const timerEl = document.getElementById('recLiveTimer');
+
+      if (isRec) {
+        startBtn.classList.add('hidden');
+        stopBtn.classList.remove('hidden');
+        timerEl.textContent = 'Recording... 00:00';
+        timerEl.classList.remove('hidden');
+      } else {
+        startBtn.classList.remove('hidden');
+        stopBtn.classList.add('hidden');
+        timerEl.classList.add('hidden');
+      }
+    }
+
+    function handleFallbackAudioFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        appendVoiceNoteToModal(reader.result);
+        showToast('Audio note added');
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function appendVoiceNoteToModal(dataUrl) {
+      const isEdit = Boolean(document.getElementById('editingPointId').value);
+      const nextIndex = modalVoiceNotes.length + 1;
+      const label = nextIndex === 1
+        ? 'Original Voice Note'
+        : `Follow-up Voice #${nextIndex}`;
+
+      if (!isEdit && modalVoiceNotes.length > 0) {
+        modalVoiceNotes[0] = {
+          url: dataUrl,
+          label: 'Original Voice Note',
+          recorded_at: new Date().toISOString(),
+          isNew: true
+        };
+      } else {
+        modalVoiceNotes.push({
+          url: dataUrl,
+          label,
+          recorded_at: new Date().toISOString(),
+          isNew: true
+        });
+      }
+      renderModalVoiceNotes();
+    }
+
+    function removeNewlyStagedVoiceNote(idx) {
+      const item = modalVoiceNotes[idx];
+      if (!item || !item.isNew) return;
+      modalVoiceNotes.splice(idx, 1);
+      renderModalVoiceNotes();
+      showToast('Removed newly added voice note');
+    }
+
+    function renderModalVoiceNotes() {
+      const container = document.getElementById('voiceNotesListContainer');
+      if (modalVoiceNotes.length === 0) {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+
+      container.classList.remove('hidden');
+      container.innerHTML = modalVoiceNotes.map((vn, idx) => {
+        const label = vn.label || (idx === 0 ? 'Original Voice Note' : `Follow-up Voice #${idx + 1}`);
+        const stamp = vn.recorded_at ? formatCreatedStamp(vn.recorded_at) : '';
+        return `
+          <div class="p-2.5 rounded-lg bg-white border ${vn.isNew ? 'border-emerald-300' : 'border-indigo-200'}">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase ${idx === 0 ? 'bg-indigo-100 text-indigo-900' : 'bg-amber-100 text-amber-900'}">
+                  ${escapeHtml(label)}
+                </span>
+                ${stamp ? `<span class="text-[10px] font-mono text-slate-400">${escapeHtml(stamp)}</span>` : ''}
+                ${!vn.isNew ? `<span class="text-[10px] font-bold text-slate-400">(Saved &amp; Locked)</span>` : ''}
+              </div>
+              ${vn.isNew ? `
+                <button type="button" onclick="removeNewlyStagedVoiceNote(${idx})" class="text-[11px] font-bold text-rose-600 underline">
+                  Remove
+                </button>
+              ` : ''}
+            </div>
+            <audio controls src="${escapeAttr(vn.url)}" class="w-full"></audio>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // TWO-STEP LINE/FLOOR -> AREA & CATEGORIZED RESPONSIBLE RENDERING
+    // -------------------------------------------------------------------------
+    function renderModalChips() {
+      renderLineGroupChips();
+      renderAreaChips();
+
+      document.getElementById('topicChipsContainer').innerHTML = TOPICS_LIST.map(topic => `
+        <button type="button" onclick="pickTopic('${escapeAttr(topic)}')" data-topic="${escapeAttr(topic)}"
+          class="topic-chip px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+          ${escapeHtml(topic)}
+        </button>
+      `).join('');
+
+      document.getElementById('presetChipsContainer').innerHTML = ACTION_PRESETS.map(preset => `
+        <button type="button" onclick="appendPreset('${escapeAttr(preset)}')"
+          class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 transition">
+          + ${escapeHtml(preset)}
+        </button>
+      `).join('');
+
+      document.getElementById('responsibleGroupsContainer').innerHTML = RESPONSIBLE_GROUPS.map(grp => `
+        <div class="p-2.5 rounded-lg bg-white border border-slate-200">
+          <div class="mb-1.5">
+            <span class="inline-block px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider ${grp.badgeClass}">
+              ${escapeHtml(grp.category)}
+            </span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${grp.members.map(member => {
+              const needsName = (member === 'Project team' || member === 'Operator');
+              return `
+                <button type="button"
+                  onclick="pickResponsible('${escapeAttr(member)}', '${escapeAttr(grp.category)}')"
+                  data-resp="${escapeAttr(member)}"
+                  class="resp-chip px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-300 transition">
+                  ${escapeHtml(member)}${needsName ? ' (+Name)' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderLineGroupChips() {
+      const container = document.getElementById('lineGroupChipsContainer');
+      container.innerHTML = LINE_GROUPS.map(g => {
+        const isSelected = !showAll30Areas && selectedLineGroupId === g.id;
+        const cls = isSelected
+          ? 'bg-indigo-600 text-white border-indigo-600 font-extrabold shadow-xs'
+          : 'bg-white hover:bg-indigo-50 text-slate-800 border-slate-300 font-bold';
+        return `
+          <button type="button" onclick="selectLineGroup('${g.id}')"
+            class="px-3 py-1.5 rounded-lg text-xs border transition ${cls}">
+            ${escapeHtml(g.label)} (${g.areas.length})
+          </button>
+        `;
+      }).join('');
+
+      const toggleBtn = document.getElementById('btnShowAllAreas');
+      toggleBtn.textContent = showAll30Areas ? 'Filter by Line Group' : 'Show All 30';
+    }
+
+    function selectLineGroup(groupId) {
+      showAll30Areas = false;
+      selectedLineGroupId = groupId;
+      document.getElementById('areaQuickFilter').value = '';
+      renderLineGroupChips();
+      renderAreaChips();
+    }
+
+    function toggleShowAllAreas() {
+      showAll30Areas = !showAll30Areas;
+      renderLineGroupChips();
+      renderAreaChips();
+    }
+
+    function renderAreaChips() {
+      const q = (document.getElementById('areaQuickFilter')?.value || '').trim().toLowerCase();
+      const currentArea = document.getElementById('formAreaInput').value.trim();
+      const step2BLabel = document.getElementById('step2BLabel');
+
+      let pool = [];
+      if (showAll30Areas || q) {
+        pool = ALL_AREAS_FLAT;
+        step2BLabel.textContent = q
+          ? `Matching Areas across all lines:`
+          : `Step 2B — Showing All 30 Areas:`;
+      } else {
+        const grp = LINE_GROUPS.find(g => g.id === selectedLineGroupId) || LINE_GROUPS[1];
+        pool = grp.areas.map(name => ({ name, groupId: grp.id, groupLabel: grp.label }));
+        step2BLabel.textContent = `Step 2B — ${grp.label} Areas:`;
+      }
+
+      const filtered = q
+        ? pool.filter(item => item.name.toLowerCase().includes(q))
+        : pool;
+
+      const box = document.getElementById('areaChipsContainer');
+      if (filtered.length === 0) {
+        box.innerHTML = `<span class="text-xs text-slate-400 italic py-1">No matching area — type custom location below.</span>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(item => {
+        const selected = currentArea === item.name;
+        const cls = selected
+          ? 'bg-emerald-600 text-white border-emerald-600 font-extrabold shadow-xs'
+          : 'bg-slate-50 hover:bg-indigo-50 text-slate-800 border-slate-300 font-semibold';
+        return `
+          <button type="button" onclick="pickArea('${escapeAttr(item.name)}')"
+            class="px-2.5 py-1.5 rounded-lg text-xs border transition ${cls}">
+            ${escapeHtml(item.name)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function pickArea(name) {
+      document.getElementById('formAreaInput').value = name;
+      renderAreaChips();
+    }
+
+    function pickTopic(topic) {
+      document.getElementById('formTopicInput').value = topic;
+      document.querySelectorAll('.topic-chip').forEach(btn => {
+        if (btn.getAttribute('data-topic') === topic) {
+          btn.className = 'topic-chip px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white border border-indigo-600 transition';
+        } else {
+          btn.className = 'topic-chip px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition';
+        }
+      });
+    }
+
+    function appendPreset(text) {
+      const field = document.getElementById('formActionInput');
+      const cur = field.value.trim();
+      if (!cur) {
+        field.value = text + ' — ';
+      } else if (!cur.includes(text)) {
+        field.value = cur + (cur.endsWith('.') ? ' ' : '. ') + text + ' ';
+      }
+      field.focus();
+    }
+
+    function pickResponsible(respName, categoryName = '', customName = '') {
+      const foundMeta = ALL_RESPONSIBLE_FLAT.find(r => r.name.toLowerCase() === (respName || '').toLowerCase());
+      const resolvedCategory = categoryName || (foundMeta ? foundMeta.category : '');
+
+      document.getElementById('formResponsibleBase').value = respName;
+      document.getElementById('formResponsibleGroup').value = resolvedCategory;
+      document.getElementById('selectedResponsibleBadge').textContent = resolvedCategory
+        ? `${resolvedCategory}: ${respName}`
+        : respName;
+
+      document.querySelectorAll('.resp-chip').forEach(btn => {
+        if (btn.getAttribute('data-resp') === respName) {
+          btn.className = 'resp-chip px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white border border-indigo-600 shadow-xs transition';
+        } else {
+          btn.className = 'resp-chip px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-300 transition';
+        }
+      });
+
+      const condWrapper = document.getElementById('conditionalNameWrapper');
+      const condLabel = document.getElementById('conditionalNameLabel');
+      const condInput = document.getElementById('formResponsibleCustomName');
+      const optWrapper = document.getElementById('optionalExtraNameWrapper');
+      const optInput = document.getElementById('formResponsibleOptionalName');
+
+      if (respName === 'Project team' || respName === 'Operator') {
+        condWrapper.classList.remove('hidden');
+        optWrapper.classList.add('hidden');
+        condLabel.textContent = respName === 'Project team'
+          ? 'Enter Project Team Member Name *'
+          : 'Enter Operator Name *';
+        condInput.placeholder = respName === 'Project team'
+          ? 'Type project team member name...'
+          : 'Type operator name...';
+        condInput.required = true;
+        condInput.value = customName;
+        optInput.value = '';
+        if (!customName) setTimeout(() => condInput.focus(), 50);
+      } else {
+        condWrapper.classList.add('hidden');
+        optWrapper.classList.remove('hidden');
+        condInput.required = false;
+        condInput.value = '';
+        optInput.value = customName;
+      }
+    }
+
+    function selectPriority(prio) {
+      document.getElementById('formPriorityInput').value = prio;
+      const styles = {
+        'High priority': 'bg-[#e53e3e] text-white border-[#e53e3e]',
+        'Medium priority': 'bg-[#dd6b20] text-white border-[#dd6b20]',
+        'Low priority': 'bg-[#2f855a] text-white border-[#2f855a]'
+      };
+      ['High priority', 'Medium priority', 'Low priority'].forEach(p => {
+        const btn = document.getElementById('prioBtn-' + p);
+        if (p === prio) {
+          btn.className = `prio-btn py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold border shadow-xs transition ${styles[p]}`;
+        } else {
+          btn.className = 'prio-btn py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-50 text-slate-600 border-slate-200 transition';
+        }
+      });
+    }
+
+    function selectStatus(st) {
+      document.getElementById('formStatusInput').value = st;
+      const styles = {
+        'New': 'bg-blue-600 text-white border-blue-600',
+        'Pending': 'bg-amber-500 text-slate-950 border-amber-500',
+        'Closed': 'bg-emerald-600 text-white border-emerald-600'
+      };
+      ['New', 'Pending', 'Closed'].forEach(s => {
+        const btn = document.getElementById('statBtn-' + s);
+        if (s === st) {
+          btn.className = `stat-btn py-2 px-2 rounded-lg text-xs font-bold border shadow-xs transition ${styles[s]}`;
+        } else {
+          btn.className = 'stat-btn py-2 px-2 rounded-lg text-xs font-semibold bg-slate-50 text-slate-600 border-slate-200 transition';
+        }
+      });
+    }
+
+    function setQuickTargetDate(daysOffset) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOffset);
+      document.getElementById('formTargetDateInput').value = d.toISOString().split('T')[0];
+    }
+
+    function setQuickReminderTime(hhmm) {
+      document.getElementById('formReminderTimeInput').value = hhmm;
+    }
+
+    // -------------------------------------------------------------------------
+    // PHOTO COMPRESSION & HANDLERS
+    // -------------------------------------------------------------------------
+    function compressImageCanvas(file, maxWidth = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.src = ev.target.result;
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+        };
+        reader.onerror = reject;
+      });
+    }
+
+    async function handleNewPhotoUpload(event, side) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        showToast('Compressing photo...');
+        const compressed = await compressImageCanvas(file, 900, 0.72);
+        if (side === 'before') {
+          modalBeforePhoto = compressed;
+          setPreviewBox('beforePhotoPreview', 'beforePhotoPlaceholder', 'clearBeforePhotoBtn', compressed);
+        } else {
+          modalNewAfterPhoto = compressed;
+          setPreviewBox('newAfterPhotoPreview', 'newAfterPhotoPlaceholder', 'clearNewAfterPhotoBtn', compressed);
+        }
+        showToast('Photo attached');
+      } catch (e) {
+        showToast('Could not attach photo');
+      }
+    }
+
+    function clearNewBeforePhoto() {
+      modalBeforePhoto = '';
+      document.getElementById('beforePhotoInput').value = '';
+      setPreviewBox('beforePhotoPreview', 'beforePhotoPlaceholder', 'clearBeforePhotoBtn', '');
+    }
+
+    function clearNewAfterPhoto() {
+      modalNewAfterPhoto = '';
+      document.getElementById('newAfterPhotoInput').value = '';
+      setPreviewBox('newAfterPhotoPreview', 'newAfterPhotoPlaceholder', 'clearNewAfterPhotoBtn', '');
+    }
+
+    async function handleUpdatePhotoUpload(event, kind) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        showToast('Compressing photo...');
+        const compressed = await compressImageCanvas(file, 900, 0.72);
+        if (kind === 'progress') {
+          modalStagedProgressPhoto = compressed;
+          setPreviewBox('progressPhotoPreview', 'progressPhotoPlaceholder', 'clearProgressPhotoBtn', compressed);
+          showToast('Updated progress photo ready');
+        } else {
+          modalUpdateAfterPhoto = compressed;
+          setPreviewBox('updateAfterPhotoPreview', 'updateAfterPhotoPlaceholder', 'clearUpdateAfterPhotoBtn', compressed);
+          showToast('After photo ready');
+        }
+      } catch (e) {
+        showToast('Could not attach photo');
+      }
+    }
+
+    function clearStagedProgressPhoto() {
+      modalStagedProgressPhoto = '';
+      document.getElementById('progressPhotoInput').value = '';
+      setPreviewBox('progressPhotoPreview', 'progressPhotoPlaceholder', 'clearProgressPhotoBtn', '');
+    }
+
+    function clearUpdateAfterPhoto() {
+      modalUpdateAfterPhoto = '';
+      document.getElementById('updateAfterPhotoInput').value = '';
+      setPreviewBox('updateAfterPhotoPreview', 'updateAfterPhotoPlaceholder', 'clearUpdateAfterPhotoBtn', '');
+    }
+
+    function setPreviewBox(imgId, phId, btnId, srcUrl) {
+      const img = document.getElementById(imgId);
+      const ph = document.getElementById(phId);
+      const btn = document.getElementById(btnId);
+      if (srcUrl) {
+        img.src = srcUrl;
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
+        btn.classList.remove('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        ph.classList.remove('hidden');
+        btn.classList.add('hidden');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // OPEN MODAL IN EITHER "RECORD MD POINT" (NEW) OR "UPDATE MD POINT" MODE
+    // -------------------------------------------------------------------------
+    function detectFloorGroup(areaName) {
+      const found = ALL_AREAS_FLAT.find(a => a.name.toLowerCase() === (areaName || '').toLowerCase());
+      if (found) return found.groupId;
+      const u = (areaName || '').toUpperCase();
+      if (u.startsWith('GF')) return 'GF';
+      if (u.startsWith('FF')) return 'FF';
+      if (u.startsWith('SF')) return 'SF';
+      if (u.startsWith('TF')) return 'TF';
+      if (u.startsWith('MEZZ') || u.includes('ETP')) return 'MEZZ';
+      if (u.includes('OUTSIDE') || u.includes('GATE')) return 'OUTSIDE';
+      return 'GF';
+    }
+
+    function openCaptureModal(editId = null, autoRecord = false) {
+      document.getElementById('mdPointForm').reset();
+      document.getElementById('areaQuickFilter').value = '';
+      showAll30Areas = false;
+      modalVoiceNotes = [];
+      modalBeforePhoto = '';
+      modalNewAfterPhoto = '';
+      modalExistingProgressPhotos = [];
+      modalStagedProgressPhoto = '';
+      modalUpdateAfterPhoto = '';
+
+      setPreviewBox('beforePhotoPreview', 'beforePhotoPlaceholder', 'clearBeforePhotoBtn', '');
+      setPreviewBox('newAfterPhotoPreview', 'newAfterPhotoPlaceholder', 'clearNewAfterPhotoBtn', '');
+      setPreviewBox('progressPhotoPreview', 'progressPhotoPlaceholder', 'clearProgressPhotoBtn', '');
+      setPreviewBox('updateAfterPhotoPreview', 'updateAfterPhotoPlaceholder', 'clearUpdateAfterPhotoBtn', '');
+      renderModalVoiceNotes();
+      setRecordingButtonsState(false);
+      document.getElementById('conditionalNameWrapper').classList.add('hidden');
+      document.getElementById('chkDownloadIcsOnSave').checked = false;
+
+      if (editId) {
+        const item = mdWorks.find(p => String(p.id) === String(editId));
+        if (!item) return;
+
+        document.getElementById('editingPointId').value = item.id;
+        document.getElementById('modalPointCode').textContent = 'UPDATE MD POINT';
+        document.getElementById('modalCreatedStamp').textContent = `Recorded: ${formatCreatedStamp(item.created_at)}`;
+        document.getElementById('modalHeaderTitle').textContent = 'Update MD Point';
+        document.getElementById('saveBtnText').textContent = 'Save Update & Sync';
+
+        document.getElementById('updateLockedContextCard').classList.remove('hidden');
+        document.getElementById('newModeCoreFields').classList.add('hidden');
+        document.getElementById('newModePriorityWrapper').classList.add('hidden');
+        document.getElementById('statusSelectorWrapper').classList.add('sm:col-span-2');
+        document.getElementById('newModePhotoGrid').classList.add('hidden');
+        document.getElementById('updateModePhotoSection').classList.remove('hidden');
+
+        const flCode = detectFloorGroup(item.area);
+        document.getElementById('lockedFloorCode').textContent = flCode;
+        document.getElementById('lockedAreaText').textContent = item.area;
+        document.getElementById('lockedTopicText').textContent = item.topic || 'General MD Point';
+        document.getElementById('lockedActionText').textContent = item.what_to_follow;
+
+        const prioBadgeEl = document.getElementById('lockedPriorityBadge');
+        prioBadgeEl.textContent = item.priority || 'Medium priority';
+        prioBadgeEl.className = 'px-2.5 py-0.5 rounded text-[11px] font-bold ' + ({
+          'High priority': 'bg-[#e53e3e] text-white',
+          'Medium priority': 'bg-[#dd6b20] text-white',
+          'Low priority': 'bg-[#2f855a] text-white'
+        }[item.priority] || 'bg-slate-700 text-white');
+
+        document.getElementById('formAreaInput').value = item.area;
+        document.getElementById('formTopicInput').value = item.topic || '';
+        document.getElementById('formActionInput').value = item.what_to_follow;
+        document.getElementById('formPriorityInput').value = item.priority || 'Medium priority';
+
+        document.getElementById('voiceSectionLabel').textContent = '1. Voice Note Capture (Append Additional Voice — Original Preserved)';
+        document.getElementById('btnRecStartText').textContent = 'Record Additional Voice Note';
+        document.getElementById('btnUploadAudioText').textContent = 'Add Audio File';
+        modalVoiceNotes = (item.voice_notes || []).map((vn, i) => ({
+          url: vn.url,
+          label: vn.label || (i === 0 ? 'Original Voice Note' : `Follow-up Voice #${i + 1}`),
+          recorded_at: vn.recorded_at || item.created_at,
+          isNew: false
+        }));
+        renderModalVoiceNotes();
+
+        pickResponsible(item.responsible || 'ETP', '', item.responsible_name || '');
+        renderResponsibleHistoryInModal(item);
+
+        selectStatus(item.status || 'New');
+
+        document.getElementById('formTargetDateInput').value = String(item.target_date || '').split('T')[0];
+        document.getElementById('formReminderTimeInput').value = item.reminder_time || '10:00';
+        renderDateHistoryInModal(item);
+
+        const lockedBeforeBox = document.getElementById('updateLockedBeforeBox');
+        if (item.before_photo_url) {
+          lockedBeforeBox.innerHTML = `<img src="${escapeAttr(item.before_photo_url)}" class="w-full h-full object-cover cursor-pointer" onclick="openPhotoViewer('${escapeAttr(item.id)}')" alt="Original Before Photo" />`;
+        } else {
+          lockedBeforeBox.innerHTML = `<span class="text-xs text-slate-400">No Before Photo recorded originally</span>`;
+        }
+
+        modalExistingProgressPhotos = [...(item.progress_photos || [])];
+        renderExistingProgressPhotosInModal();
+
+        if (item.after_photo_url) {
+          modalUpdateAfterPhoto = item.after_photo_url;
+          setPreviewBox('updateAfterPhotoPreview', 'updateAfterPhotoPlaceholder', 'clearUpdateAfterPhotoBtn', item.after_photo_url);
+        }
+
+        const prevRemBox = document.getElementById('previousRemarksBox');
+        const prevRemList = document.getElementById('previousRemarksList');
+        if (item.closure_remark) {
+          prevRemBox.classList.remove('hidden');
+          prevRemList.innerHTML = item.closure_remark.split(' | ').map(line =>
+            `<div class="px-2 py-1 rounded bg-slate-50 border border-slate-200">${escapeHtml(line)}</div>`
+          ).join('');
+        } else {
+          prevRemBox.classList.add('hidden');
+        }
+        document.getElementById('formRemarksInput').value = '';
+
+      } else {
+        const stamp = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) +
+          ', ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+
+        document.getElementById('editingPointId').value = '';
+        document.getElementById('modalPointCode').textContent = 'NEW POINT';
+        document.getElementById('modalCreatedStamp').textContent = stamp;
+        document.getElementById('modalHeaderTitle').textContent = 'Record MD Point';
+        document.getElementById('saveBtnText').textContent = 'Save & Sync to InsForge';
+
+        document.getElementById('updateLockedContextCard').classList.add('hidden');
+        document.getElementById('newModeCoreFields').classList.remove('hidden');
+        document.getElementById('newModePriorityWrapper').classList.remove('hidden');
+        document.getElementById('statusSelectorWrapper').classList.remove('sm:col-span-2');
+        document.getElementById('newModePhotoGrid').classList.remove('hidden');
+        document.getElementById('updateModePhotoSection').classList.add('hidden');
+        document.getElementById('responsibleHistoryBox').classList.add('hidden');
+        document.getElementById('dateHistoryBox').classList.add('hidden');
+        document.getElementById('modalExtensionBadge').classList.add('hidden');
+        document.getElementById('previousRemarksBox').classList.add('hidden');
+
+        document.getElementById('voiceSectionLabel').textContent = '1. Voice Note Capture';
+        document.getElementById('btnRecStartText').textContent = 'Record Voice Note';
+        document.getElementById('btnUploadAudioText').textContent = 'Select / Record Audio File';
+
+        selectedLineGroupId = 'GF';
+        renderLineGroupChips();
+        renderAreaChips();
+
+        pickTopic(TOPICS_LIST[0]);
+        pickResponsible('ETP', 'Independent', '');
+        selectPriority('High priority');
+        selectStatus('New');
+        setQuickTargetDate(1);
+        setQuickReminderTime('10:00');
+      }
+
+      document.getElementById('captureModal').classList.remove('hidden');
+
+      if (autoRecord && !editId) {
+        setTimeout(() => startDirectVoiceRecording(), 250);
+      }
+    }
+
+    function renderResponsibleHistoryInModal(item) {
+      const box = document.getElementById('responsibleHistoryBox');
+      const line = document.getElementById('responsibleCurrentPrevLine');
+      const list = document.getElementById('responsibleTrailList');
+
+      const curDisp = formatResponsibleDisplay(item);
+      const prevDisp = getPreviousResponsibleDisplay(item);
+
+      box.classList.remove('hidden');
+      line.textContent = prevDisp
+        ? `Current: ${curDisp} (Prev: ${prevDisp})`
+        : `Current Responsible: ${curDisp} (Select a different chip below to reassign & keep history)`;
+
+      const hist = item.responsible_history || [];
+      if (hist.length > 1) {
+        list.innerHTML = hist.map((h, i) => `
+          <div>${i + 1}. <strong>${escapeHtml(h.display)}</strong> — ${formatCreatedStamp(h.changed_at)}</div>
+        `).join('');
+      } else {
+        list.innerHTML = '';
+      }
+    }
+
+    function renderDateHistoryInModal(item) {
+      const box = document.getElementById('dateHistoryBox');
+      const origLine = document.getElementById('originalDateSummaryLine');
+      const listEl = document.getElementById('dateHistoryList');
+      const extBadge = document.getElementById('modalExtensionBadge');
+
+      const hist = item.date_history || [];
+      const firstDate = hist[0]?.new_date || String(item.target_date || '').split('T')[0];
+      const extCount = item.late_extension_count || 0;
+
+      box.classList.remove('hidden');
+      origLine.textContent = `Original Target Date: ${formatDisplayDate(firstDate)}`;
+
+      if (extCount > 0) {
+        extBadge.textContent = `Target Date Extended: ${extCount} time(s)`;
+        extBadge.classList.remove('hidden');
+      } else {
+        extBadge.classList.add('hidden');
+      }
+
+      if (hist.length > 0) {
+        listEl.innerHTML = hist.map((entry, i) => {
+          if (i === 0) {
+            return `<div>1. Initial Target Date set to <strong>${formatDisplayDate(entry.new_date)}</strong> (${formatDisplayTime12(entry.reminder_time || '10:00')})</div>`;
+          }
+          const badge = entry.is_late
+            ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">Extended After Due Date</span>`
+            : `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">Adjusted Within Schedule (On-time)</span>`;
+          return `
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span>${i + 1}. ${formatDisplayDate(entry.old_date)} &rarr; <strong>${formatDisplayDate(entry.new_date)}</strong> (${formatCreatedStamp(entry.changed_at)})</span>
+              ${badge}
+            </div>
+          `;
+        }).join('');
+      } else {
+        listEl.innerHTML = '';
+      }
+    }
+
+    function renderExistingProgressPhotosInModal() {
+      const box = document.getElementById('existingProgressPhotosBox');
+      const grid = document.getElementById('existingProgressPhotosGrid');
+      const countEl = document.getElementById('progressPhotoCount');
+
+      if (modalExistingProgressPhotos.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden');
+      countEl.textContent = modalExistingProgressPhotos.length;
+      grid.innerHTML = modalExistingProgressPhotos.map((ph, idx) => `
+        <div class="relative w-16 h-16 rounded-lg overflow-hidden border border-amber-300 bg-slate-100">
+          <img src="${escapeAttr(ph.url)}" class="w-full h-full object-cover" alt="Progress #${idx + 1}" />
+          <span class="absolute bottom-0 inset-x-0 bg-black/65 text-white text-[9px] font-mono text-center">#${idx + 1}</span>
+        </div>
+      `).join('');
+    }
+
+    function closeCaptureModal() {
+      stopDirectVoiceRecording();
+      document.getElementById('captureModal').classList.add('hidden');
+    }
+
+    // -------------------------------------------------------------------------
+    // SAVE HANDLER
+    // -------------------------------------------------------------------------
+    async function handleSavePoint(event) {
+      event.preventDefault();
+      stopDirectVoiceRecording();
+
+      const editId = document.getElementById('editingPointId').value;
+      const respBase = document.getElementById('formResponsibleBase').value.trim();
+      const condCustom = document.getElementById('formResponsibleCustomName').value.trim();
+      const optCustom = document.getElementById('formResponsibleOptionalName').value.trim();
+      const status = document.getElementById('formStatusInput').value;
+      const newTargetDate = document.getElementById('formTargetDateInput').value;
+      const reminderTime = document.getElementById('formReminderTimeInput').value || '10:00';
+      const newRemarkInput = document.getElementById('formRemarksInput').value.trim();
+      const downloadIcs = document.getElementById('chkDownloadIcsOnSave').checked;
+
+      if (!respBase || !newTargetDate) {
+        showToast('Please select Responsible and Target Date');
+        return;
+      }
+
+      if ((respBase === 'Project team' || respBase === 'Operator') && !condCustom) {
+        showToast(`Please enter ${respBase} member name`);
+        document.getElementById('formResponsibleCustomName').focus();
+        return;
+      }
+
+      const resolvedPersonName = (respBase === 'Project team' || respBase === 'Operator')
+        ? condCustom
+        : (optCustom || null);
+      const newRespDisplay = formatResponsibleParts(respBase, resolvedPersonName);
+
+      const submitBtn = document.getElementById('btnSubmitWork');
+      const saveLabel = document.getElementById('saveBtnText');
+      submitBtn.disabled = true;
+      saveLabel.textContent = 'Uploading & Saving...';
+      setCloudConnectionState('syncing', 'Saving to InsForge...');
+
+      let savedWorkObj = null;
+
+      try {
+        if (editId) {
+          const existing = mdWorks.find(p => String(p.id) === String(editId));
+          if (!existing) return;
+
+          const cleanVoiceNotes = modalVoiceNotes.map(({ isNew, ...rest }) => rest);
+          const uploadedVoiceNotes = await uploadVoiceNotesList(cleanVoiceNotes);
+
+          const respHistory = [...(existing.responsible_history || [])];
+          const prevRespDisplay = formatResponsibleDisplay(existing);
+          if (newRespDisplay !== prevRespDisplay) {
+            respHistory.push({
+              display: newRespDisplay,
+              responsible: respBase,
+              responsible_name: resolvedPersonName,
+              changed_at: new Date().toISOString()
+            });
+          }
+
+          const prevTargetDate = String(existing.target_date || '').split('T')[0];
+          const dateHistory = [...(existing.date_history || [])];
+          let lateExtCount = existing.late_extension_count || 0;
+
+          if (newTargetDate !== prevTargetDate) {
+            const todayYmd = getTodayLocalYmd();
+            const isLateExtension = (todayYmd > prevTargetDate) || (newTargetDate > prevTargetDate && todayYmd >= prevTargetDate);
+            if (isLateExtension) {
+              lateExtCount += 1;
+            }
+            dateHistory.push({
+              old_date: prevTargetDate,
+              new_date: newTargetDate,
+              reminder_time: reminderTime,
+              is_late: isLateExtension,
+              note: isLateExtension
+                ? `Extended after due date (#${lateExtCount})`
+                : 'Adjusted within schedule (On-time)',
+              changed_at: new Date().toISOString()
+            });
+          }
+
+          const updatedProgressPhotos = [...modalExistingProgressPhotos];
+          if (modalStagedProgressPhoto) {
+            const progUrl = await uploadMediaToInsForge(modalStagedProgressPhoto, 'photos', 'jpg');
+            updatedProgressPhotos.push({
+              url: progUrl,
+              added_at: new Date().toISOString()
+            });
+          }
+
+          let finalAfterPhotoUrl = existing.after_photo_url || null;
+          if (modalUpdateAfterPhoto && modalUpdateAfterPhoto !== existing.after_photo_url) {
+            finalAfterPhotoUrl = await uploadMediaToInsForge(modalUpdateAfterPhoto, 'photos', 'jpg');
+          } else if (!modalUpdateAfterPhoto) {
+            finalAfterPhotoUrl = null;
+          }
+
+          let combinedRemark = existing.closure_remark || '';
+          if (newRemarkInput) {
+            const stampStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+            const stampedRemark = `[${stampStr}] ${newRemarkInput}`;
+            combinedRemark = combinedRemark
+              ? `${combinedRemark} | ${stampedRemark}`
+              : stampedRemark;
+          }
+
+          const updatePayload = {
+            responsible: respBase,
+            responsible_name: resolvedPersonName,
+            responsible_history: respHistory,
+            status,
+            target_date: newTargetDate,
+            reminder_time: reminderTime,
+            date_history: dateHistory,
+            late_extension_count: lateExtCount,
+            voice_notes: uploadedVoiceNotes,
+            voice_note_url: uploadedVoiceNotes[0]?.url || null,
+            progress_photos: updatedProgressPhotos,
+            after_photo_url: finalAfterPhotoUrl,
+            closure_remark: combinedRemark || null,
+            closed_at: status === 'Closed' ? (existing.closed_at || new Date().toISOString()) : null
+          };
+
+          Object.assign(existing, updatePayload);
+          savedWorkObj = existing;
+          saveLocalCache();
+          renderWorksList();
+
+          if (String(editId).startsWith('local-')) {
+            const qItem = offlineQueue.find(q => q.payload.id === editId);
+            if (qItem) qItem.payload = { ...qItem.payload, ...updatePayload };
+            saveLocalCache();
+            setCloudConnectionState('offline', 'Saved locally (offline)');
+            showToast('Updated locally');
+          } else {
+            try {
+              await insforgeDbRequest('PATCH', `?id=eq.${editId}`, updatePayload);
+              setCloudConnectionState('connected', 'Connected to InsForge');
+              showToast('Updated & synced to InsForge');
+            } catch (err) {
+              offlineQueue.push({ op: 'UPDATE', id: editId, payload: updatePayload });
+              saveLocalCache();
+              setCloudConnectionState('offline', 'Offline — update queued');
+              showToast('Updated locally (queued for sync)');
+            }
+          }
+        } else {
+          const area = document.getElementById('formAreaInput').value.trim();
+          const topic = document.getElementById('formTopicInput').value.trim() || TOPICS_LIST[0];
+          let action = document.getElementById('formActionInput').value.trim();
+          const priority = document.getElementById('formPriorityInput').value;
+
+          if (!area) {
+            showToast('Please select an Area / Line');
+            submitBtn.disabled = false;
+            saveLabel.textContent = 'Save & Sync to InsForge';
+            return;
+          }
+
+          if (!action && modalVoiceNotes.length === 0) {
+            showToast('Record a Voice Note or type What to Follow');
+            document.getElementById('formActionInput').focus();
+            submitBtn.disabled = false;
+            saveLabel.textContent = 'Save & Sync to InsForge';
+            return;
+          }
+
+          if (!action && modalVoiceNotes.length > 0) {
+            action = 'Voice Note Recorded (Play audio below)';
+          }
+
+          const cleanVoiceNotes = modalVoiceNotes.map(({ isNew, ...rest }) => rest);
+          const uploadedVoiceNotes = await uploadVoiceNotesList(cleanVoiceNotes);
+          const beforeUrl = await uploadMediaToInsForge(modalBeforePhoto, 'photos', 'jpg');
+          const afterUrl = await uploadMediaToInsForge(modalNewAfterPhoto, 'photos', 'jpg');
+          const nowIso = new Date().toISOString();
+
+          const initialRemark = newRemarkInput
+            ? `[${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}] ${newRemarkInput}`
+            : null;
+
+          const newPayload = {
+            area,
+            topic,
+            what_to_follow: action,
+            responsible: respBase,
+            responsible_name: resolvedPersonName,
+            responsible_history: [{
+              display: newRespDisplay,
+              responsible: respBase,
+              responsible_name: resolvedPersonName,
+              changed_at: nowIso
+            }],
+            priority,
+            status,
+            target_date: newTargetDate,
+            reminder_time: reminderTime,
+            date_history: [{
+              old_date: null,
+              new_date: newTargetDate,
+              reminder_time: reminderTime,
+              is_late: false,
+              note: 'Initial Target Date',
+              changed_at: nowIso
+            }],
+            late_extension_count: 0,
+            voice_notes: uploadedVoiceNotes,
+            voice_note_url: uploadedVoiceNotes[0]?.url || null,
+            before_photo_url: beforeUrl || null,
+            progress_photos: [],
+            after_photo_url: afterUrl || null,
+            closure_remark: initialRemark,
+            closed_at: status === 'Closed' ? nowIso : null,
+            is_deleted: false,
+            deleted_at: null
+          };
+
+          try {
+            const inserted = await insforgeDbRequest('POST', '', [newPayload]);
+            const savedRow = Array.isArray(inserted) && inserted[0]
+              ? normalizeWorkRecord(inserted[0])
+              : normalizeWorkRecord({ id: 'local-' + Date.now(), created_at: nowIso, ...newPayload });
+            mdWorks.unshift(savedRow);
+            savedWorkObj = savedRow;
+            saveLocalCache();
+            setCloudConnectionState('connected', 'Connected to InsForge');
+            showToast('Saved to InsForge Cloud');
+          } catch (err) {
+            const offlineRow = normalizeWorkRecord({
+              id: 'local-' + Date.now(),
+              created_at: nowIso,
+              _isOffline: true,
+              ...newPayload
+            });
+            mdWorks.unshift(offlineRow);
+            savedWorkObj = offlineRow;
+            offlineQueue.push({ op: 'INSERT', payload: offlineRow });
+            saveLocalCache();
+            setCloudConnectionState('offline', 'Offline — saved locally');
+            showToast('Saved offline (will sync when online)');
+          }
+        }
+
+        populateResponsibleDropdown();
+        renderWorksList();
+        closeCaptureModal();
+
+        if (downloadIcs && savedWorkObj) {
+          downloadCalendarReminder(savedWorkObj);
+        }
+      } finally {
+        submitBtn.disabled = false;
+        saveLabel.textContent = 'Save & Sync to InsForge';
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // RECYCLE BIN: SOFT DELETE, RESTORE & PERMANENT DELETE
+    // -------------------------------------------------------------------------
+    async function moveToRecycleBin(id) {
+      const item = mdWorks.find(p => String(p.id) === String(id));
+      if (!item) return;
+
+      const deletedAt = new Date().toISOString();
+      item.is_deleted = true;
+      item.deleted_at = deletedAt;
+      saveLocalCache();
+      renderWorksList();
+
+      if (!String(id).startsWith('local-')) {
+        try {
+          await insforgeDbRequest('PATCH', `?id=eq.${id}`, {
+            ...item,
+            is_deleted: true,
+            deleted_at: deletedAt
+          });
+          setCloudConnectionState('connected', 'Connected to InsForge');
+          showToast('Moved to Recycle Bin');
+        } catch (err) {
+          offlineQueue.push({
+            op: 'UPDATE',
+            id,
+            payload: { ...item, is_deleted: true, deleted_at: deletedAt }
+          });
+          saveLocalCache();
+          setCloudConnectionState('offline', 'Offline — queued');
+          showToast('Moved to Recycle Bin (queued)');
+        }
+      } else {
+        showToast('Moved to Recycle Bin');
+      }
+    }
+
+    async function restoreFromRecycleBin(id) {
+      const item = mdWorks.find(p => String(p.id) === String(id));
+      if (!item) return;
+
+      item.is_deleted = false;
+      item.deleted_at = null;
+      saveLocalCache();
+      renderWorksList();
+
+      if (!String(id).startsWith('local-')) {
+        try {
+          await insforgeDbRequest('PATCH', `?id=eq.${id}`, {
+            ...item,
+            is_deleted: false,
+            deleted_at: null
+          });
+          setCloudConnectionState('connected', 'Connected to InsForge');
+          showToast('Restored to active list');
+        } catch (err) {
+          offlineQueue.push({
+            op: 'UPDATE',
+            id,
+            payload: { ...item, is_deleted: false, deleted_at: null }
+          });
+          saveLocalCache();
+          setCloudConnectionState('offline', 'Offline — queued');
+          showToast('Restored locally (queued)');
+        }
+      } else {
+        showToast('Restored to active list');
+      }
+    }
+
+    function permanentDeletePrompt(id) {
+      openConfirmDialog(
+        'Delete Permanently?',
+        'This task, its voice notes, and photos will be permanently erased from InsForge and cannot be recovered.',
+        async () => {
+          mdWorks = mdWorks.filter(p => String(p.id) !== String(id));
+          offlineQueue = offlineQueue.filter(q => String(q.id) !== String(id) && String(q.payload?.id) !== String(id));
+          saveLocalCache();
+          renderWorksList();
+
+          if (!String(id).startsWith('local-')) {
+            try {
+              await insforgeDbRequest('DELETE', `?id=eq.${id}`);
+              setCloudConnectionState('connected', 'Connected to InsForge');
+              showToast('Permanently deleted from InsForge');
+            } catch (err) {
+              offlineQueue.push({ op: 'DELETE', id });
+              saveLocalCache();
+              setCloudConnectionState('offline', 'Offline — queued');
+              showToast('Permanently deleted locally (queued)');
+            }
+          } else {
+            showToast('Permanently deleted');
+          }
+        }
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // EXACT-TIME MOBILE CALENDAR REMINDER (.ICS WITH VTIMEZONE + TRIGGER:-PT0M)
+    // -------------------------------------------------------------------------
+    function downloadCalendarReminder(itemOrId) {
+      const item = typeof itemOrId === 'object'
+        ? itemOrId
+        : mdWorks.find(p => String(p.id) === String(itemOrId));
+
+      if (!item || !item.target_date) {
+        showToast('Set a Target Date first to create reminder');
+        return;
+      }
+
+      const rawDate = String(item.target_date).split('T')[0];
+      const [yStr, mStr, dStr] = rawDate.split('-');
+      const year = parseInt(yStr, 10);
+      const month = parseInt(mStr, 10);
+      const day = parseInt(dStr, 10);
+
+      const timeStr = (item.reminder_time || '10:00').trim();
+      const [hhRaw, mmRaw] = timeStr.split(':');
+      const hh = parseInt(hhRaw || '10', 10);
+      const mm = parseInt(mmRaw || '0', 10);
+
+      // Compute exact end time (+30 minutes) safely across midnight boundaries
+      const startDt = new Date(year, month - 1, day, hh, mm, 0);
+      const endDt = new Date(startDt.getTime() + 30 * 60 * 1000);
+
+      const fmtLocalStamp = (dt) => {
+        const Y = dt.getFullYear();
+        const M = String(dt.getMonth() + 1).padStart(2, '0');
+        const D = String(dt.getDate()).padStart(2, '0');
+        const H = String(dt.getHours()).padStart(2, '0');
+        const Min = String(dt.getMinutes()).padStart(2, '0');
+        return `${Y}${M}${D}T${H}${Min}00`;
+      };
+
+      const startStamp = fmtLocalStamp(startDt);
+      const endStamp = fmtLocalStamp(endDt);
+      const dateClean = `${yStr}${mStr}${dStr}`;
+      const nowUtc = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+      const respText = formatResponsibleDisplay(item);
+      const summary = `MD Work: ${item.area} (${respText})`;
+      const desc = [
+        `Area / Line: ${item.area}`,
+        `Responsible: ${respText}`,
+        `Topic: ${item.topic || 'General MD Point'}`,
+        `Priority: ${item.priority || 'Medium priority'}`,
+        `What to Follow: ${item.what_to_follow}`,
+        item.closure_remark ? `Remark: ${item.closure_remark}` : ''
+      ].filter(Boolean).join('\\n');
+
+      // Standard RFC-5545 VCALENDAR with Asia/Kolkata VTIMEZONE and exact-time TRIGGER:-PT0M
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Vinods MD Work List v8.0//EN',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        'BEGIN:VTIMEZONE',
+        'TZID:Asia/Kolkata',
+        'X-LIC-LOCATION:Asia/Kolkata',
+        'BEGIN:STANDARD',
+        'TZOFFSETFROM:+0530',
+        'TZOFFSETTO:+0530',
+        'TZNAME:IST',
+        'DTSTART:19700101T000000',
+        'END:STANDARD',
+        'END:VTIMEZONE',
+        'BEGIN:VEVENT',
+        `UID:md-work-${item.id || Date.now()}-${Date.now()}@vinodmdworks.app`,
+        `DTSTAMP:${nowUtc}`,
+        `DTSTART;TZID=Asia/Kolkata:${startStamp}`,
+        `DTEND;TZID=Asia/Kolkata:${endStamp}`,
+        `SUMMARY:${escapeIcsText(summary)}`,
+        `LOCATION:${escapeIcsText(item.area)}`,
+        `DESCRIPTION:${escapeIcsText(desc)}`,
+        'STATUS:CONFIRMED',
+        'TRANSP:OPAQUE',
+        'BEGIN:VALARM',
+        'TRIGGER:-PT0M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${escapeIcsText('MD Work Reminder: ' + summary)}`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const safeArea = item.area.replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 24);
+      a.download = `MD_Reminder_${safeArea}_${dateClean}_${String(hh).padStart(2, '0')}${String(mm).padStart(2, '0')}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast(`Exact-Time Reminder (.ics) set for ${formatDisplayDate(rawDate)} at ${formatDisplayTime12(timeStr)}`);
+    }
+
+    function escapeIcsText(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/;/g, '\\;')
+        .replace(/,/g, '\\,')
+        .replace(/\r?\n/g, '\\n');
+    }
+
+    // -------------------------------------------------------------------------
+    // FILTERING, HELPERS & MAIN WHITE CARD RENDERING
+    // -------------------------------------------------------------------------
+    function getTodayLocalYmd() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getResponsibleCategoryInfo(respName) {
+      const found = ALL_RESPONSIBLE_FLAT.find(r => r.name.toLowerCase() === (respName || '').toLowerCase());
+      return found || { category: 'Assigned', badgeClass: 'bg-slate-100 text-slate-700' };
+    }
+
+    function formatResponsibleParts(base, customName) {
+      if (customName) return `${base} (${customName})`;
+      return base || '-';
+    }
+
+    function formatResponsibleDisplay(item) {
+      return formatResponsibleParts(item.responsible, item.responsible_name);
+    }
+
+    function getPreviousResponsibleDisplay(item) {
+      const hist = item.responsible_history || [];
+      if (hist.length < 2) return '';
+      const curDisp = formatResponsibleDisplay(item);
+      for (let i = hist.length - 2; i >= 0; i--) {
+        if (hist[i].display && hist[i].display !== curDisp) {
+          return hist[i].display;
+        }
+      }
+      return '';
+    }
+
+    function isPointOverdue(item) {
+      if (item.is_deleted || item.status === 'Closed' || !item.target_date) return false;
+      const targetYmd = String(item.target_date).split('T')[0];
+      return targetYmd < getTodayLocalYmd();
+    }
+
+    function setStatusFilter(status) {
+      activeStatusFilter = status;
+
+      const stylesMap = {
+        ALL: {
+          active: 'kpi-pill px-3 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-xs transition',
+          inactive: 'kpi-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-indigo-50 text-slate-800 border border-slate-300 transition'
+        },
+        New: {
+          active: 'kpi-pill px-3 py-1.5 rounded-lg text-xs font-extrabold bg-blue-600 text-white shadow-xs transition',
+          inactive: 'kpi-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-blue-50 text-blue-800 border border-slate-300 transition'
+        },
+        Pending: {
+          active: 'kpi-pill px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-950 shadow-xs transition',
+          inactive: 'kpi-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-amber-50 text-amber-900 border border-slate-300 transition'
+        },
+        Closed: {
+          active: 'kpi-pill px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white shadow-xs transition',
+          inactive: 'kpi-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-emerald-50 text-emerald-800 border border-slate-300 transition'
+        },
+        OVERDUE: {
+          active: 'kpi-pill px-3 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 text-white shadow-xs transition',
+          inactive: 'kpi-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-rose-50 text-rose-700 border border-slate-300 transition'
+        },
+        TRASH: {
+          active: 'kpi-pill px-3 py-1.5 rounded-lg text-xs font-extrabold bg-rose-700 text-white shadow-xs transition',
+          inactive: 'kpi-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-rose-50 text-rose-800 border border-rose-200 transition'
+        }
+      };
+
+      ['ALL', 'New', 'Pending', 'Closed', 'OVERDUE', 'TRASH'].forEach(key => {
+        const btn = document.getElementById('kpi-' + key);
+        if (!btn) return;
+        btn.className = (key === status) ? stylesMap[key].active : stylesMap[key].inactive;
+      });
+
+      document.getElementById('recycleBinBanner').classList.toggle('hidden', status !== 'TRASH');
+      renderWorksList();
+    }
+
+    function populateResponsibleDropdown() {
+      const sel = document.getElementById('responsibleFilterSelect');
+      const prev = sel.value;
+      const knownNames = ALL_RESPONSIBLE_FLAT.map(r => r.name);
+      const uniqueResp = Array.from(new Set([...knownNames, ...mdWorks.map(p => p.responsible).filter(Boolean)]));
+      sel.innerHTML = '<option value="ALL">All Responsible</option>' +
+        uniqueResp.map(r => `<option value="${escapeAttr(r)}">${escapeHtml(r)}</option>`).join('');
+      if (uniqueResp.includes(prev)) sel.value = prev;
+    }
+
+    function resetAllFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('floorFilterSelect').value = 'ALL';
+      document.getElementById('responsibleFilterSelect').value = 'ALL';
+      setStatusFilter('ALL');
+    }
+
+    function formatDisplayDate(ymd) {
+      if (!ymd) return '-';
+      const p = String(ymd).split('T')[0].split('-');
+      if (p.length !== 3) return ymd;
+      return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function formatDisplayTime12(hhmm) {
+      if (!hhmm) return '';
+      const [hStr, mStr] = hhmm.split(':');
+      const h = parseInt(hStr, 10);
+      if (isNaN(h)) return hhmm;
+      const suffix = h >= 12 ? 'PM' : 'AM';
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${String(h12).padStart(2, '0')}:${mStr || '00'} ${suffix}`;
+    }
+
+    function formatCreatedStamp(isoStr) {
+      if (!isoStr) return '';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return isoStr;
+      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) +
+        ', ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function renderWorksList() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const floorVal = document.getElementById('floorFilterSelect').value;
+      const respVal = document.getElementById('responsibleFilterSelect').value;
+
+      const activeItems = mdWorks.filter(p => !p.is_deleted);
+      const trashItems = mdWorks.filter(p => p.is_deleted);
+
+      document.getElementById('cnt-ALL').textContent = activeItems.length;
+      document.getElementById('cnt-New').textContent = activeItems.filter(p => p.status === 'New').length;
+      document.getElementById('cnt-Pending').textContent = activeItems.filter(p => p.status === 'Pending').length;
+      document.getElementById('cnt-Closed').textContent = activeItems.filter(p => p.status === 'Closed').length;
+      document.getElementById('cnt-OVERDUE').textContent = activeItems.filter(p => isPointOverdue(p)).length;
+      document.getElementById('cnt-TRASH').textContent = trashItems.length;
+
+      const sourcePool = activeStatusFilter === 'TRASH' ? trashItems : activeItems;
+
+      const filtered = sourcePool.filter(p => {
+        if (activeStatusFilter === 'OVERDUE') {
+          if (!isPointOverdue(p)) return false;
+        } else if (activeStatusFilter !== 'ALL' && activeStatusFilter !== 'TRASH') {
+          if (p.status !== activeStatusFilter) return false;
+        }
+
+        if (floorVal !== 'ALL' && detectFloorGroup(p.area) !== floorVal) return false;
+        if (respVal !== 'ALL' && p.responsible !== respVal) return false;
+
+        if (q) {
+          const prevResp = getPreviousResponsibleDisplay(p);
+          const hay = `${p.id} ${p.area} ${p.topic || ''} ${p.what_to_follow || ''} ${formatResponsibleDisplay(p)} ${prevResp} ${p.closure_remark || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const isFiltered = activeStatusFilter !== 'ALL' || floorVal !== 'ALL' || respVal !== 'ALL' || q !== '';
+      document.getElementById('resetFilterBtn').classList.toggle('hidden', !isFiltered);
+      document.getElementById('summaryLabel').textContent = activeStatusFilter === 'TRASH'
+        ? `Recycle Bin: ${filtered.length} deleted item${filtered.length === 1 ? '' : 's'}`
+        : `Showing ${filtered.length} of ${activeItems.length} active point${activeItems.length === 1 ? '' : 's'}`;
+
+      const listBody = document.getElementById('worksListBody');
+      const emptyView = document.getElementById('emptyStateView');
+
+      if (filtered.length === 0) {
+        listBody.innerHTML = '';
+        emptyView.classList.remove('hidden');
+        if (activeStatusFilter === 'TRASH') {
+          document.getElementById('emptyStateTitle').textContent = 'Recycle Bin is Empty';
+          document.getElementById('emptyStateSub').textContent = 'Deleted MD points appear here first before any permanent deletion.';
+          document.getElementById('emptyStateButtons').classList.add('hidden');
+        } else {
+          document.getElementById('emptyStateTitle').textContent = 'No MD Points Found';
+          document.getElementById('emptyStateSub').textContent = 'Tap "+ Record MD Point" or "Record Voice Note" immediately while MD is speaking.';
+          document.getElementById('emptyStateButtons').classList.remove('hidden');
+        }
+        return;
+      }
+
+      emptyView.classList.add('hidden');
+
+      listBody.innerHTML = filtered.map((item, idx) => {
+        const overdue = isPointOverdue(item);
+        const respDisplay = formatResponsibleDisplay(item);
+        const prevRespDisplay = getPreviousResponsibleDisplay(item);
+        const respCat = getResponsibleCategoryInfo(item.responsible);
+        const floorGroupCode = detectFloorGroup(item.area);
+        const shortNum = `#${filtered.length - idx}`;
+        const extCount = item.late_extension_count || 0;
+        const vNotes = item.voice_notes || [];
+        const progPhotos = item.progress_photos || [];
+
+        const prioBadge = {
+          'High priority': 'bg-[#e53e3e] text-white',
+          'Medium priority': 'bg-[#dd6b20] text-white',
+          'Low priority': 'bg-[#2f855a] text-white'
+        }[item.priority] || 'bg-slate-600 text-white';
+
+        const statusBadge = {
+          'New': 'bg-blue-100 text-blue-800 border-blue-300',
+          'Pending': 'bg-amber-100 text-amber-900 border-amber-300',
+          'Closed': 'bg-emerald-100 text-emerald-800 border-emerald-300'
+        }[item.status] || 'bg-slate-100 text-slate-800 border-slate-300';
+
+        return `
+          <div class="work-row px-4 sm:px-6 py-4 grid grid-cols-1 min-[860px]:grid-cols-12 gap-3 min-[860px]:gap-4 items-start min-[860px]:items-center ${item.is_deleted ? 'bg-rose-50/40' : ''}">
+
+            <!-- COL 1: RESPONSIBLE (CURRENT + PREVIOUS IF REASSIGNED) (2 cols) -->
+            <div class="min-[860px]:col-span-2 min-w-0">
+              <div class="mb-1">
+                <span class="inline-block px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider ${respCat.badgeClass}">
+                  ${escapeHtml(respCat.category)}
+                </span>
+              </div>
+              <div class="text-sm font-extrabold text-slate-900 break-words">
+                ${prevRespDisplay ? `Current: ${escapeHtml(respDisplay)}` : escapeHtml(respDisplay)}
+              </div>
+              ${prevRespDisplay ? `
+                <div class="mt-0.5 inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-300 text-[11px] font-bold break-words">
+                  Prev: ${escapeHtml(prevRespDisplay)}
+                </div>
+              ` : ''}
+              <div class="font-mono text-[10px] font-semibold text-slate-400 mt-1">
+                ${shortNum} &middot; ${formatCreatedStamp(item.created_at)}
+              </div>
+              ${item.is_deleted && item.deleted_at ? `
+                <div class="mt-1 text-[10px] font-mono font-bold text-rose-700">
+                  Deleted: ${formatCreatedStamp(item.deleted_at)}
+                </div>
+              ` : ''}
+              ${item._isOffline ? `<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-mono text-[10px] font-bold">Offline Queue</span>` : ''}
+            </div>
+
+            <!-- COL 2: TASK & AREA / LINE + APPENDED VOICE NOTES + REMARKS (4 cols) -->
+            <div class="min-[860px]:col-span-4 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-mono text-[10px] font-bold">
+                  ${escapeHtml(floorGroupCode)}
+                </span>
+                <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-900 border border-indigo-200 text-[11px] font-extrabold">
+                  ${escapeHtml(item.area)}
+                </span>
+                ${item.topic ? `
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    ${escapeHtml(item.topic)}
+                  </span>
+                ` : ''}
+              </div>
+
+              <p class="text-sm font-medium text-slate-800 leading-snug break-words">
+                ${escapeHtml(item.what_to_follow)}
+              </p>
+
+              ${item.closure_remark ? `
+                <div class="mt-1.5 text-xs text-slate-700 bg-slate-50 px-2.5 py-1.5 rounded border border-slate-200 space-y-0.5">
+                  ${item.closure_remark.split(' | ').map(rem => `<div>${escapeHtml(rem)}</div>`).join('')}
+                </div>
+              ` : ''}
+
+              ${vNotes.length > 0 ? `
+                <div class="mt-2 space-y-1.5">
+                  ${vNotes.map((vn, vIdx) => `
+                    <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                      <div class="text-[10px] font-bold uppercase tracking-wider ${vIdx === 0 ? 'text-indigo-700' : 'text-amber-800'} mb-1">
+                        ${escapeHtml(vn.label || (vIdx === 0 ? 'Original Voice Note' : `Follow-up Voice #${vIdx + 1}`))}
+                      </div>
+                      <audio controls src="${escapeAttr(vn.url)}" class="w-full"></audio>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- COL 3: PRIORITY, TARGET DATE & EXTENSION COUNTER (2 cols) -->
+            <div class="min-[860px]:col-span-2 flex flex-wrap min-[860px]:flex-col items-start gap-1.5">
+              <span class="inline-block px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wide shadow-2xs ${prioBadge}">
+                ${escapeHtml(item.priority || 'Medium priority')}
+              </span>
+              <div class="text-[11px] text-slate-600">
+                Due: <span class="font-mono font-bold ${overdue ? 'text-rose-600' : 'text-slate-800'}">${formatDisplayDate(item.target_date)}</span>
+                ${overdue ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">Overdue</span>' : ''}
+              </div>
+              ${item.reminder_time ? `
+                <div class="text-[11px] font-mono font-bold text-indigo-700">
+                  Alarm: ${formatDisplayTime12(item.reminder_time)}
+                </div>
+              ` : ''}
+              ${extCount > 0 ? `
+                <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-300 text-[10px] font-extrabold">
+                  Extended: ${extCount} time(s)
+                </span>
+              ` : ''}
+            </div>
+
+            <!-- COL 4: STATUS PILL (1 col) -->
+            <div class="min-[860px]:col-span-1">
+              <span class="inline-block px-2.5 py-1 rounded-md text-xs font-extrabold border ${statusBadge}">
+                ${escapeHtml(item.status)}
+              </span>
+            </div>
+
+            <!-- COL 5: EVIDENCE & ACTIONS (3 cols) -->
+            <div class="min-[860px]:col-span-3 flex flex-col min-[860px]:items-end gap-2 pt-2 min-[860px]:pt-0 border-t min-[860px]:border-t-0 border-slate-100">
+
+              ${(item.before_photo_url || progPhotos.length > 0 || item.after_photo_url) ? `
+                <div class="flex flex-wrap items-center min-[860px]:justify-end gap-1.5">
+                  ${item.before_photo_url ? `
+                    <button type="button" onclick="openPhotoViewer('${escapeAttr(item.id)}')"
+                      class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-[11px] font-bold transition">
+                      <img src="${escapeAttr(item.before_photo_url)}" alt="Before" class="w-5 h-5 rounded object-cover" />
+                      <span>Before</span>
+                    </button>
+                  ` : ''}
+                  ${progPhotos.length > 0 ? `
+                    <button type="button" onclick="openPhotoViewer('${escapeAttr(item.id)}')"
+                      class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold transition">
+                      <img src="${escapeAttr(progPhotos[progPhotos.length - 1].url)}" alt="Progress" class="w-5 h-5 rounded object-cover" />
+                      <span>Progress (${progPhotos.length})</span>
+                    </button>
+                  ` : ''}
+                  ${item.after_photo_url ? `
+                    <button type="button" onclick="openPhotoViewer('${escapeAttr(item.id)}')"
+                      class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold transition">
+                      <img src="${escapeAttr(item.after_photo_url)}" alt="After" class="w-5 h-5 rounded object-cover" />
+                      <span>After</span>
+                    </button>
+                  ` : ''}
+                </div>
+              ` : ''}
+
+              <div class="flex flex-wrap items-center min-[860px]:justify-end gap-1.5 no-print">
+                ${item.is_deleted ? `
+                  <button type="button" onclick="restoreFromRecycleBin('${escapeAttr(item.id)}')"
+                    class="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs transition">
+                    Restore
+                  </button>
+                  <button type="button" onclick="permanentDeletePrompt('${escapeAttr(item.id)}')"
+                    class="px-3 py-1.5 rounded bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-2xs transition">
+                    Delete Permanently
+                  </button>
+                ` : `
+                  <button type="button" onclick="openCaptureModal('${escapeAttr(item.id)}', false)"
+                    class="px-3 py-1.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-2xs transition">
+                    Update
+                  </button>
+                  <button type="button" onclick="downloadCalendarReminder('${escapeAttr(item.id)}')"
+                    class="px-2.5 py-1.5 rounded bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-xs transition">
+                    Remind (.ics)
+                  </button>
+                  <button type="button" onclick="moveToRecycleBin('${escapeAttr(item.id)}')"
+                    class="px-2.5 py-1.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition">
+                    Delete
+                  </button>
+                `}
+              </div>
+            </div>
+
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // FULL-SCREEN PHOTO LIGHTBOX VIEWER
+    // -------------------------------------------------------------------------
+    function openPhotoViewer(id) {
+      const item = mdWorks.find(p => String(p.id) === String(id));
+      if (!item) return;
+
+      document.getElementById('viewerMetaLabel').textContent = `${item.area} · ${formatResponsibleDisplay(item)}`;
+      document.getElementById('viewerTitleLabel').textContent = item.what_to_follow;
+
+      const cards = [];
+
+      cards.push(`
+        <div class="bg-white rounded-xl p-3 border border-rose-200">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-rose-700 mb-2">Original Before Photo</div>
+          <div class="rounded-lg overflow-hidden bg-slate-100 flex items-center justify-center min-h-[200px]">
+            ${item.before_photo_url
+              ? `<img src="${escapeAttr(item.before_photo_url)}" class="max-h-[50vh] w-auto object-contain rounded" alt="Before Photo" />`
+              : `<span class="text-xs text-slate-400 py-12">No Before Photo Attached</span>`}
+          </div>
+        </div>
+      `);
+
+      (item.progress_photos || []).forEach((ph, idx) => {
+        cards.push(`
+          <div class="bg-white rounded-xl p-3 border border-amber-200">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800 mb-2">
+              Updated Progress Photo #${idx + 1} (${formatCreatedStamp(ph.added_at)})
+            </div>
+            <div class="rounded-lg overflow-hidden bg-slate-100 flex items-center justify-center min-h-[200px]">
+              <img src="${escapeAttr(ph.url)}" class="max-h-[50vh] w-auto object-contain rounded" alt="Progress #${idx + 1}" />
+            </div>
+          </div>
+        `);
+      });
+
+      cards.push(`
+        <div class="bg-white rounded-xl p-3 border border-emerald-200">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 mb-2">After Photo (Closing / Completed)</div>
+          <div class="rounded-lg overflow-hidden bg-slate-100 flex items-center justify-center min-h-[200px]">
+            ${item.after_photo_url
+              ? `<img src="${escapeAttr(item.after_photo_url)}" class="max-h-[50vh] w-auto object-contain rounded" alt="After Photo" />`
+              : `<span class="text-xs text-slate-400 py-12">No After Photo Attached Yet</span>`}
+          </div>
+        </div>
+      `);
+
+      document.getElementById('viewerGalleryBody').innerHTML = cards.join('');
+      document.getElementById('photoViewerModal').classList.remove('hidden');
+    }
+
+    function closePhotoViewer() {
+      document.getElementById('photoViewerModal').classList.add('hidden');
+    }
+
+    // -------------------------------------------------------------------------
+    // LOCAL CACHE RESET & CSV EXPORT
+    // -------------------------------------------------------------------------
+    function clearLocalCachePrompt() {
+      openConfirmDialog('Reset Local Cache?', 'Clears cached offline items on this browser and reloads fresh data from InsForge.', () => {
+        localStorage.removeItem(STORAGE_CACHE_KEY);
+        localStorage.removeItem(STORAGE_QUEUE_KEY);
+        mdWorks = [];
+        offlineQueue = [];
+        updateQueueBadge();
+        renderWorksList();
+        syncFromCloud(true);
+      });
+    }
+
+    function openConfirmDialog(title, msg, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = msg;
+      document.getElementById('confirmProceedBtn').onclick = () => {
+        closeConfirmDialog();
+        onConfirm();
+      };
+      document.getElementById('confirmDialogModal').classList.remove('hidden');
+    }
+
+    function closeConfirmDialog() {
+      document.getElementById('confirmDialogModal').classList.add('hidden');
+    }
+
+    function exportToCSV() {
+      const activeItems = mdWorks.filter(p => !p.is_deleted);
+      if (activeItems.length === 0) {
+        showToast('No active points to export');
+        return;
+      }
+      const headers = [
+        'ID',
+        'Created At',
+        'Line / Floor Group',
+        'Area / Line',
+        'Topic',
+        'What to Follow',
+        'Current Responsible',
+        'Previous Responsible',
+        'Priority',
+        'Status',
+        'Target Date',
+        'Reminder Time',
+        'Target Date Extended Count',
+        'Voice Notes Count',
+        'Before Photo',
+        'Progress Photos Count',
+        'After Photo',
+        'Follow-Up / Closure Remark'
+      ];
+      const rows = activeItems.map(p => [
+        p.id,
+        p.created_at,
+        detectFloorGroup(p.area),
+        p.area,
+        p.topic || '',
+        p.what_to_follow,
+        formatResponsibleDisplay(p),
+        getPreviousResponsibleDisplay(p),
+        p.priority,
+        p.status,
+        p.target_date || '',
+        p.reminder_time || '',
+        p.late_extension_count || 0,
+        (p.voice_notes || []).length,
+        p.before_photo_url ? 'Yes' : 'No',
+        (p.progress_photos || []).length,
+        p.after_photo_url ? 'Yes' : 'No',
+        p.closure_remark || ''
+      ]);
+
+      const csv = [headers, ...rows]
+        .map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `vinods_md_work_list_${APP_VERSION}_${getTodayLocalYmd()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${APP_VERSION} CSV (${activeItems.length} active points)`);
+    }
+
+    function escapeHtml(s) {
+      if (s === null || s === undefined) return '';
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function escapeAttr(s) {
+      if (s === null || s === undefined) return '';
+      return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+  </script>
+</body>
+</html>
